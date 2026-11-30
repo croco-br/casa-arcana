@@ -47,8 +47,13 @@ async def design_tokens():
 @app.middleware("http")
 async def cache_fingerprinted(request: Request, call_next):
     response = await call_next(request)
-    # Only fingerprint-cache successes; a stale 404/4xx must never be pinned.
-    if 200 <= response.status_code < 300 and request.query_params.get("v"):
+    # Only fingerprint-cache successes on static asset routes; a stale 404/4xx
+    # or a dynamic JSON/HTML endpoint must never be pinned for a year.
+    if (
+        200 <= response.status_code < 300
+        and request.query_params.get("v")
+        and "/static/" in request.url.path
+    ):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
@@ -56,10 +61,10 @@ async def cache_fingerprinted(request: Request, call_next):
 async def tarot_reading(request: Request):
     try:
         payload = await request.json()
-    except ValueError:
+    except ValueError as exc:
         raise HTTPException(
             status_code=422, detail="Corpo da requisição não é JSON válido"
-        ) from None
+        ) from exc
     if not isinstance(payload, dict):
         raise HTTPException(status_code=422, detail="Corpo da requisição deve ser um objeto JSON")
     reading_type = payload.get("reading_type")

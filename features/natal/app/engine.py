@@ -10,6 +10,8 @@ from features.natal.app.interpretation import compose
 from features.natal.app.schema import Birth, Chart, PointData, CANONICAL_POINTS
 from features.natal.app.sephiroth import decan_index, sephirah_by_decan, sephirah_traditional
 
+_METHODS = {"traditional", "hermetic", "angels", "sephiroth", "agathadaimon"}
+
 # Canonical point name -> kerykeion AstrologicalSubject attribute.
 _KERYKEION_ATTR = {
     "sun": "sun",
@@ -85,6 +87,9 @@ def calculate_chart(birth_date, birth_time, city, name=None, method="traditional
         {"chart": <dict with angel>}                  — angels
         {"chart": <dict>, "daimon": <dict>}           — agathadaimon
     """
+    # Reject unknown methods before any network geocoding.
+    if not isinstance(method, str) or method not in _METHODS:
+        raise ValueError(f"Unknown method: {method!r}")
     _require_time(birth_time)
     day = _parse_date(birth_date)
     hour, minute = _parse_time(birth_time)
@@ -135,4 +140,3 @@ def calculate_chart(birth_date, birth_time, city, name=None, method="traditional
             "daimon": daimon,
             "interpretation": compose(chart_dict, method, daimon=daimon),
         }
-    raise ValueError(f"Unknown method: {method!r}")

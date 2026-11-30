@@ -111,7 +111,6 @@ def test_renamed_chakra_note_resolves_to_audio():
 
 def test_feature_static_assets_are_content_fingerprinted():
     """Static subresources must carry a ?v= digest so browsers never serve stale JS/CSS."""
-    import re
     for path in ("/oracle/", "/sound/", "/sound/frequencies", "/natal/", "/tarot/"):
         html = client.get(path).text
         attrs = re.findall(
@@ -187,8 +186,16 @@ def test_tokens_css_is_registered_exactly_once():
 
 
 def test_fingerprint_cache_only_applies_to_successes():
-    """Regression: 404s with ?v= used to carry a 1-year immutable cache header,
-    which could pin a missing asset in the browser."""
-    response = client.get("/tarot/static/nope.js?v=deadbeefdeadbeef")
-    assert response.status_code == 404
-    assert "immutable" not in response.headers.get("cache-control", "")
+    """Regression: ?v= cache pinning must be 2xx static assets only. A stale
+    404 or a dynamic JSON endpoint used to be pinned for a year in the browser."""
+    missing = client.get("/tarot/static/nope.js?v=deadbeefdeadbeef")
+    assert missing.status_code == 404
+    assert "cache-control" not in missing.headers
+
+    dynamic = client.get("/natal/api/glossary?v=deadbeefdeadbeef")
+    assert dynamic.status_code == 200
+    assert "immutable" not in dynamic.headers.get("cache-control", "")
+
+    fingerprinted = client.get("/tarot/static/js/index.js?v=deadbeefdeadbeef")
+    assert fingerprinted.status_code == 200
+    assert "immutable" in fingerprinted.headers["cache-control"]
