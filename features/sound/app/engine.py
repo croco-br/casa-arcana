@@ -1,3 +1,4 @@
+import gzip
 import io
 import json
 import threading
@@ -15,6 +16,7 @@ DURATION = 30  # seconds
 # Deterministic output per note name -> cache the encoded WAV bytes so
 # repeated requests skip synthesis and encoding entirely.
 _audio_cache: dict[str, bytes | None] = {}
+_gzip_cache: dict[str, bytes | None] = {}
 _cache_lock = threading.Lock()
 
 
@@ -31,6 +33,21 @@ def generate_audio(name: str):
         _audio_cache[name] = audio_bytes
 
     return io.BytesIO(audio_bytes) if audio_bytes is not None else None
+
+
+def generate_audio_gzip(name: str):
+    """Cached gzip of the WAV — 30 s of sine compresses to ~1-2 % of raw.
+    Returns gzip bytes or None for unknown notes."""
+    with _cache_lock:
+        if name in _gzip_cache:
+            return _gzip_cache[name]
+
+    raw = generate_audio(name)
+    out = gzip.compress(raw.getvalue(), compresslevel=6) if raw is not None else None
+
+    with _cache_lock:
+        _gzip_cache[name] = out
+    return out
 
 
 def _render_audio(name: str) -> bytes | None:

@@ -199,3 +199,46 @@ def test_fingerprint_cache_only_applies_to_successes():
     fingerprinted = client.get("/tarot/static/js/index.js?v=deadbeefdeadbeef")
     assert fingerprinted.status_code == 200
     assert "immutable" in fingerprinted.headers["cache-control"]
+
+
+def test_sound_audio_serves_precompressed_gzip():
+    """Regression: a note used to ship as a 2.9 MB raw WAV; gzip-capable
+    clients must get the precompressed ~40 KB body with the right header."""
+    response = client.get("/sound/audio/Liberating", headers={"Accept-Encoding": "gzip"})
+    assert response.status_code == 200
+    assert response.headers["content-encoding"] == "gzip"
+    # httpx transparently decompresses; the body must be a valid WAV.
+    assert response.content[:4] == b"RIFF"
+
+
+def test_sound_audio_without_gzip_support_gets_raw_wav():
+    response = client.get("/sound/audio/Liberating", headers={"Accept-Encoding": "identity"})
+    assert response.status_code == 200
+    assert "content-encoding" not in response.headers
+    assert response.content[:4] == b"RIFF"
+
+
+def test_sound_audio_gzip_unknown_note_is_404():
+    response = client.get("/sound/audio/nope", headers={"Accept-Encoding": "gzip"})
+    assert response.status_code == 404
+
+
+def test_generate_audio_gzip_is_cached_and_compact():
+    """30 s of sine compresses to ~1-2 % of raw; the gzip must be cached like
+    the raw bytes so the precompression cost is paid once per note."""
+    from features.sound.app.engine import generate_audio, generate_audio_gzip
+
+    raw = generate_audio("Liberating").getvalue()
+    first = generate_audio_gzip("Liberating")
+    second = generate_audio_gzip("Liberating")
+    assert first == second
+    assert len(first) < len(raw) * 0.05
+    import gzip as gzip_mod
+
+    assert gzip_mod.decompress(first) == raw
+
+
+def test_generate_audio_gzip_unknown_note_is_none():
+    from features.sound.app.engine import generate_audio_gzip
+
+    assert generate_audio_gzip("not-a-note") is None
