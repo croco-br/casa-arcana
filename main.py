@@ -32,13 +32,26 @@ async def home(request: Request):
 
 @app.get("/site.css", include_in_schema=False)
 async def site_stylesheet():
-    return FileResponse(ROOT / "site.css", media_type="text/css")
+    return FileResponse(ROOT / "site.css", media_type="text/css", headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.get("/tokens.css", include_in_schema=False)
+async def design_tokens():
+    return FileResponse(ROOT / "tokens.css", media_type="text/css", headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.get("/tokens.css", include_in_schema=False)
 async def design_tokens():
     return FileResponse(ROOT / "tokens.css", media_type="text/css")
 
+
+
+@app.middleware("http")
+async def cache_fingerprinted(request: Request, call_next):
+    response = await call_next(request)
+    if request.query_params.get("v"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
 
 @app.post("/tarot/reading", response_class=JSONResponse)
 async def tarot_reading(request: Request):

@@ -213,6 +213,8 @@ body > footer:not(.site-footer):not(.foot-mast):not(.colophon) { width: min(100%
 
 @media (max-width: 48rem) {
     .unified-nav, .feature-nav { width: calc(100% - 1.5rem); max-width: none; }
+    .unified-nav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+    .unified-nav::-webkit-scrollbar { display: none; }
     .unified-nav a { padding-inline: .5rem; font-size: .75rem; }
     .practices { grid-template-columns: minmax(0, 1fr); }
     .practice { min-height: 8.5rem; }
