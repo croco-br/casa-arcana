@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from features.tarot.engine import generate_reading
+from features.tarot.engine import generate_reading, readings
 from features.static_url import fingerprinted
 from features.sound.app.main import app as sound_app
 from features.oracle.app.main import app as oracle_app
@@ -70,10 +70,14 @@ async def tarot_reading(request: Request):
 
 @app.get("/tarot/", response_class=HTMLResponse)
 async def tarot_page(request: Request):
+    reading_questions = {
+        key: value["questions"]
+        for key, value in readings.get("reading_list", {}).items()
+    }
     return tarot_templates.TemplateResponse(
-        "index.html", {"request": request, "static_prefix": "/tarot/static"}
+        "index.html",
+        {"request": request, "static_prefix": "/tarot/static", "reading_questions": reading_questions},
     )
-
 
 app.mount("/sound", sound_app, name="sound")
 app.mount("/oracle", oracle_app, name="oracle")

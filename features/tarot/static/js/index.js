@@ -1,3 +1,36 @@
+const READING_QUESTIONS = JSON.parse(document.getElementById('readingQuestions').textContent || '{}');
+const cardDisplay = document.getElementById('cardDisplay');
+
+function questionHeading(text) {
+    const questionElement = document.createElement('h3');
+    questionElement.textContent = text;
+    questionElement.classList.add('has-text-centered');
+    return questionElement;
+}
+
+function renderPlaceholders() {
+    const questions = READING_QUESTIONS[document.getElementById('readingType').value] || [];
+    cardDisplay.innerHTML = '';
+    questions.forEach(question => {
+        const columnDiv = document.createElement('div');
+        columnDiv.classList.add('column');
+
+        const cardContainer = document.createElement('div');
+        cardContainer.classList.add('card');
+        cardContainer.appendChild(questionHeading(question));
+
+        const slot = document.createElement('div');
+        slot.classList.add('card-slot');
+        cardContainer.appendChild(slot);
+
+        columnDiv.appendChild(cardContainer);
+        cardDisplay.appendChild(columnDiv);
+    });
+}
+
+document.getElementById('readingType').addEventListener('change', renderPlaceholders);
+renderPlaceholders();
+
 async function reading(event) {
     event.preventDefault();
     show_loader();
@@ -15,7 +48,6 @@ async function reading(event) {
     const result = await response.json();
 
     if (result && result.questions_and_cards && result.questions_and_cards.length > 0) {
-        const cardDisplay = document.getElementById('cardDisplay');
         cardDisplay.innerHTML = ''; 
 
         // Array para armazenar promessas de carregamento das imagens
@@ -27,9 +59,7 @@ async function reading(event) {
             const columnDiv = document.createElement('div');
             columnDiv.classList.add('column', 'is-one-quarter');
 
-            const questionElement = document.createElement('h3');
-            questionElement.textContent = question;
-            questionElement.classList.add('has-text-centered');
+            const questionElement = questionHeading(question);
            
             const cardImage = document.createElement('img');
             const cardLink = document.createElement('a');

@@ -200,6 +200,8 @@ body > footer:not(.site-footer):not(.foot-mast):not(.colophon) { width: min(100%
 .card-display .card h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; min-height: 2.7em; }
 .card-display .card p { margin: 0; line-height: 1.5; }
 .card-display .card p:last-child { color: var(--color-muted); font-size: .9rem; line-height: 1.55; }
+.card-slot { width: min(100%, 14rem); aspect-ratio: 6 / 10; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--color-rule); border-radius: .45rem; background: var(--color-paper-3); }
+.card-slot::after { content: "?"; color: var(--color-muted); font-family: var(--font-display); font-size: 1.5rem; }
 .card-image { display: block; width: min(100%, 14rem); height: auto; margin-inline: auto; border-radius: .45rem; }
 .has-text-centered { text-align: center; }
 .has-text-weight-bold { font-weight: 700; }
