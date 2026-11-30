@@ -1,5 +1,7 @@
 import re
+from hashlib import blake2s
 from html import unescape
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -109,8 +111,9 @@ def test_renamed_chakra_note_resolves_to_audio():
     assert client.get("/sound/").text.count("Sarashara") == 0
 
 
-def test_feature_static_assets_are_content_fingerprinted():
-    """Static subresources must carry a ?v= digest so browsers never serve stale JS/CSS."""
+def test_feature_static_assets_are_content_hashed():
+    """Static subresources must be content-hashed URLs (name.<digest>.ext) so
+    browsers can pin them forever and never serve stale JS/CSS."""
     for path in ("/oracle/", "/sound/", "/sound/frequencies", "/natal/", "/tarot/"):
         html = client.get(path).text
         attrs = re.findall(
@@ -118,7 +121,7 @@ def test_feature_static_assets_are_content_fingerprinted():
         )
         assert attrs, path
         for url in attrs:
-            assert re.search(r"\?v=[0-9a-f]{16}$", url), (path, url)
+            assert re.search(r"\.[0-9a-f]{16}\.[a-z]+$", url), (path, url)
             assert client.get(url).status_code == 200, url
 
 
@@ -185,20 +188,37 @@ def test_tokens_css_is_registered_exactly_once():
     assert paths.count("/tokens.css") == 1
 
 
-def test_fingerprint_cache_only_applies_to_successes():
-    """Regression: ?v= cache pinning must be 2xx static assets only. A stale
-    404 or a dynamic JSON endpoint used to be pinned for a year in the browser."""
-    missing = client.get("/tarot/static/nope.js?v=deadbeefdeadbeef")
+def test_cache_policy_pins_only_hashed_static_assets():
+    """Hashed asset URLs (name.<digest>.ext) are immutable for a year; 404s
+    and dynamic routes must never be pinned."""
+    js_path = Path(__file__).resolve().parents[1] / "features/tarot/static/js/index.js"
+    digest = blake2s(js_path.read_bytes(), digest_size=8).hexdigest()
+    js = client.get(f"/tarot/static/js/index.{digest}.js")
+    assert js.status_code == 200
+    assert "immutable" in js.headers["cache-control"]
+
+    missing = client.get("/tarot/static/nope.0123456789abcdef.js")
     assert missing.status_code == 404
     assert "cache-control" not in missing.headers
 
-    dynamic = client.get("/natal/api/glossary?v=deadbeefdeadbeef")
+    dynamic = client.get("/natal/api/glossary")
     assert dynamic.status_code == 200
     assert "immutable" not in dynamic.headers.get("cache-control", "")
 
-    fingerprinted = client.get("/tarot/static/js/index.js?v=deadbeefdeadbeef")
-    assert fingerprinted.status_code == 200
-    assert "immutable" in fingerprinted.headers["cache-control"]
+
+def test_html_pages_must_not_be_heuristically_cached():
+    """Regression: users kept the tarot 'show_loader is not defined' error
+    after the JS was fixed, because stale HTML kept referencing the old
+    content hash and the old hash was immutable-cached for a year."""
+    for path in ("/", "/tarot/", "/sound/", "/oracle/", "/natal/"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache", path
+    # The hashed static assets themselves stay immutable.
+    js_path = Path(__file__).resolve().parents[1] / "features/tarot/static/js/index.js"
+    digest = blake2s(js_path.read_bytes(), digest_size=8).hexdigest()
+    js = client.get(f"/tarot/static/js/index.{digest}.js")
+    assert "immutable" in js.headers["cache-control"]
 
 
 def test_sound_audio_serves_precompressed_gzip():

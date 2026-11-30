@@ -6,16 +6,14 @@ from fastapi.responses import (
     HTMLResponse,
 )
 from fastapi.requests import Request
-from fastapi.staticfiles import StaticFiles
-
-from features.static_url import fingerprinted
+from features.static_url import FingerprintedStaticFiles, fingerprinted
 
 app = FastAPI()
 
 FEATURE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = FEATURE_DIR / "app" / "static"
 templates = Jinja2Templates(directory=FEATURE_DIR / "app" / "templates")
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/static", FingerprintedStaticFiles(directory=STATIC_DIR), name="static")
 
 
 templates.env.globals["static_url"] = fingerprinted(STATIC_DIR, "oracle:static")
