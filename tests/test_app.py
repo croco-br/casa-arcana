@@ -14,15 +14,22 @@ def test_home_links_all_practices():
     for path in ("/sound/", "/oracle/", "/natal/", "/tarot/"):
         assert path in response.text
     assert client.get("/site.css").status_code == 200
+NAV_RE = re.compile(
+    r'<nav class="unified-nav" aria-label="Navegação principal">(.*?)</nav>', re.S
+)
 
 
 def test_primary_navigation_is_consistent_across_features():
-    expected = ["Casa Arcana", "Oráculo", "Mapa astral", "Tarot", "Chakras", "Frequências", "Glossário"]
-    pages = ("/", "/sound/", "/sound/frequencies", "/oracle/", "/natal/", "/natal/glossary", "/tarot/")
+    expected = [
+        "Casa Arcana", "Oráculo", "Mapa astral", "Tarot", "Chakras", "Frequências", "Glossário",
+    ]
+    pages = (
+        "/", "/sound/", "/sound/frequencies", "/oracle/", "/natal/", "/natal/glossary", "/tarot/",
+    )
     for path in pages:
         response = client.get(path)
         assert response.status_code == 200, path
-        nav = re.search(r'<nav class="unified-nav" aria-label="Navegação principal">(.*?)</nav>', response.text, re.S)
+        nav = NAV_RE.search(response.text)
         assert nav is not None, path
         for label in expected:
             assert label in nav.group(1), (path, label)
@@ -40,7 +47,10 @@ def test_shared_styles_define_consistent_controls():
 
 
 def test_home_has_four_short_module_cards():
-    cards = re.findall(r'<a class="practice [^"]+".*?<h2>(.*?)</h2><p>(.*?)</p>', client.get("/").text, re.S)
+    cards = re.findall(
+        r'<a class="practice [^"]+".*?<h2>(.*?)</h2><p>(.*?)</p>',
+        client.get("/").text, re.S,
+    )
     assert len(cards) == 4
     assert [unescape(title) for title, _ in cards] == [
         "Sons & frequências",
@@ -54,14 +64,16 @@ def test_home_has_four_short_module_cards():
 def test_sound_tools_are_integrated_into_main_navigation():
     for path, current in (("/sound/", "Chakras"), ("/sound/frequencies", "Frequências")):
         response = client.get(path)
-        nav = re.search(r'<nav class="unified-nav" aria-label="Navegação principal">(.*?)</nav>', response.text, re.S)
+        nav = NAV_RE.search(response.text)
         assert nav is not None
         assert re.search(rf'<a href="[^"]+" aria-current="page">{current}</a>', nav.group(1))
         assert 'aria-label="Ferramentas de som"' not in response.text
 
 
 def test_feature_pages_and_scoped_assets_render():
-    for path in ("/sound/", "/sound/frequencies", "/oracle/", "/natal/", "/natal/glossary", "/tarot/"):
+    for path in (
+        "/sound/", "/sound/frequencies", "/oracle/", "/natal/", "/natal/glossary", "/tarot/",
+    ):
         response = client.get(path)
         assert response.status_code == 200, path
 
@@ -102,7 +114,9 @@ def test_feature_static_assets_are_content_fingerprinted():
     import re
     for path in ("/oracle/", "/sound/", "/sound/frequencies", "/natal/", "/tarot/"):
         html = client.get(path).text
-        attrs = re.findall(r'(?:src|href)="([^"]*/(?:oracle|sound|tarot|natal)/static/[^"]+)"', html)
+        attrs = re.findall(
+            r'(?:src|href)="([^"]*/(?:oracle|sound|tarot|natal)/static/[^"]+)"', html,
+        )
         assert attrs, path
         for url in attrs:
             assert re.search(r"\?v=[0-9a-f]{16}$", url), (path, url)
@@ -126,3 +140,55 @@ def test_geocoder_outage_reports_portuguese_error(monkeypatch):
     message = response.json()["error"]
     assert "Serviço de localização" in message
     assert "Location service" not in message
+
+
+def test_tarot_reading_rejects_invalid_json_body():
+    """Regression: malformed JSON used to surface as an unhandled 500."""
+    response = client.post(
+        "/tarot/reading", content=b"{not json",
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 422
+
+
+def test_tarot_reading_rejects_non_object_json_body():
+    """Regression: a JSON array body used to crash payload.get() with a 500."""
+    response = client.post("/tarot/reading", json=[1, 2, 3])
+    assert response.status_code == 422
+
+
+def test_tarot_reading_rejects_empty_body():
+    """Regression: an empty body used to surface as an unhandled 500."""
+    response = client.post("/tarot/reading")
+    assert response.status_code == 422
+
+
+def test_unknown_natal_method_is_validated_before_geocoding(monkeypatch):
+    """Regression: unknown method used to hit the network geocoder first,
+    surfacing a 503 outage instead of the 422 validation error."""
+    from geopy.exc import GeocoderServiceError
+    from features.natal.app import geocoder
+
+    def boom(self, query):
+        raise GeocoderServiceError("network down")
+
+    monkeypatch.setattr(geocoder.Nominatim, "geocode", boom)
+    response = client.post("/natal/calculate", json={
+        "date": "1990-05-12", "time": "14:30",
+        "city": "Recife, Pernambuco, Brasil", "name": None, "method": "bogus",
+    })
+    assert response.status_code == 422
+
+
+def test_tokens_css_is_registered_exactly_once():
+    """Regression: /tokens.css was declared twice; the duplicate was dead code."""
+    paths = [getattr(route, "path", None) for route in app.routes]
+    assert paths.count("/tokens.css") == 1
+
+
+def test_fingerprint_cache_only_applies_to_successes():
+    """Regression: 404s with ?v= used to carry a 1-year immutable cache header,
+    which could pin a missing asset in the browser."""
+    response = client.get("/tarot/static/nope.js?v=deadbeefdeadbeef")
+    assert response.status_code == 404
+    assert "immutable" not in response.headers.get("cache-control", "")

@@ -24,15 +24,15 @@ templates.env.globals["static_url"] = fingerprinted(STATIC_DIR, "natal:static")
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request, "index.html")
 
 
 @app.get("/glossary", response_class=HTMLResponse)
 async def glossary(request: Request):
     """Dedicated glossary page — data injected server-side."""
     return templates.TemplateResponse(
-        "glossary.html",
-        {"request": request, "glossary": glossary_dict()},
+        request, "glossary.html",
+        {"glossary": glossary_dict()},
     )
 
 

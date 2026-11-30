@@ -290,12 +290,12 @@ def compose(chart: dict, method: str, daimon: dict | None = None) -> dict:
         suffix = daimon.get("suffix", "")
         suffix_meaning = AGATHADAIMON["suffixes"].get(suffix, "")
         letters = []
-        for l in daimon.get("letters", []):
+        for entry in daimon.get("letters", []):
             letters.append({
-                "point": l.get("point", ""),
-                "letter": l.get("letter", ""),
-                "hebrew": l.get("hebrew", ""),
-                "description": l.get("description", ""),
+                "point": entry.get("point", ""),
+                "letter": entry.get("letter", ""),
+                "hebrew": entry.get("hebrew", ""),
+                "description": entry.get("description", ""),
             })
         agathadaimon_section = {
             "name": daimon.get("name", ""),

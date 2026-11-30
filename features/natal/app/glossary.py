@@ -725,9 +725,7 @@ _SIGN_COMBINATION_BEHAVIOURS = {
 def _combination_description(planet: str, sign: str) -> str:
     """Return a concrete five-line interpretation for one planet-sign pair."""
     daily, relationships, work, pressure, guidance = _SIGN_COMBINATION_BEHAVIOURS[sign]
-    planet_name = PLANETS[planet]["name"]
     sign_name = SIGNS[sign]["name"]
-    focus = _PLANET_COMBINATION_FOCUS[planet]
     lines_by_planet = {
         "sun": (
             f"Sol em {sign_name}: a identidade procura se realizar por {daily}.",

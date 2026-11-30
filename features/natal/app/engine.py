@@ -43,7 +43,7 @@ def _parse_time(value):
         hour = int(parts[0])
         minute = int(parts[1]) if len(parts) > 1 else 0
     except (ValueError, IndexError):
-        raise ValueError(f"Invalid birth time: {value!r}")
+        raise ValueError(f"Invalid birth time: {value!r}") from None
     if not (0 <= hour < 24 and 0 <= minute < 60):
         raise ValueError(f"Invalid birth time: {value!r}")
     return hour, minute

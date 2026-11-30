@@ -12,7 +12,7 @@ with (ROOT / 'readings.json').open('r') as f:
     
 def generate_reading(reading_type):
     tarot_cards = cards.get('tarot_cards', [])
-    reading_list = readings.get('reading_list', [])
+    reading_list = readings.get('reading_list', {})
 
     selected_reading = reading_list.get(reading_type)
 
@@ -21,7 +21,9 @@ def generate_reading(reading_type):
     
     result = {
         "reading_type": reading_type,
-        "questions_and_cards": list(zip(selected_reading['questions'], selected_cards))
+        "questions_and_cards": list(
+            zip(selected_reading['questions'], selected_cards, strict=False)
+        ),
     }
     
     return result
