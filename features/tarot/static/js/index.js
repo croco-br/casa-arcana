@@ -114,3 +114,13 @@ async function drawCards() {
         await Promise.all(imagePromises);
     }
 }
+
+function hide_loader() {
+    const loader = document.getElementById('drawCardButton');
+    loader.classList.remove('is-loading');
+}
+
+function show_loader() {
+    const loader = document.getElementById('drawCardButton');
+    loader.classList.add('is-loading');
+}
