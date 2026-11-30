@@ -14,4 +14,4 @@ class ChartRequest(BaseModel):
     time: str  # "HH:MM" — required (missing field -> 422)
     city: str
     name: Optional[str] = None
-    method: str = "traditional"
+    method: str = "traditional"  # engine validates the known set before any network call

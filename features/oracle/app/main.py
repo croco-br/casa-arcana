@@ -24,5 +24,5 @@ templates.env.globals["static_url"] = fingerprinted(STATIC_DIR, "oracle:static")
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
-        "index.html", {"request": request, "current_page": "index"}
+        request, "index.html", {"current_page": "index"}
     )

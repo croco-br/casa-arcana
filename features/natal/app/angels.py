@@ -10,7 +10,6 @@ Uses half-open bins so pos=5 lands in bin 1, not bin 0.
 from __future__ import annotations
 
 import copy
-from typing import Optional
 
 from features.natal.app.schema import Chart
 

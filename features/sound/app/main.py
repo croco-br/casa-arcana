@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -24,14 +23,14 @@ templates.env.globals["static_url"] = fingerprinted(FEATURE_DIR / "app" / "stati
 @app.get("/chakras", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
-        "chakras.html", {"request": request, "current_page": "chakras"}
+        request, "chakras.html", {"current_page": "chakras"}
     )
 
 
 @app.get("/frequencies", response_class=HTMLResponse)
 async def render_tab2(request: Request):
     return templates.TemplateResponse(
-        "frequencies.html", {"request": request, "current_page": "frequencies"}
+        request, "frequencies.html", {"current_page": "frequencies"}
     )
 
 

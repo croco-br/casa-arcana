@@ -35,6 +35,19 @@ async function reading(event) {
     event.preventDefault();
     show_loader();
 
+    try {
+        await drawCards();
+    } catch (error) {
+        cardDisplay.innerHTML = '';
+        const message = document.createElement('p');
+        message.textContent = 'Não foi possível sortear as cartas. Tente novamente em instantes.';
+        cardDisplay.appendChild(message);
+    } finally {
+        hide_loader();
+    }
+}
+
+async function drawCards() {
     const readingType = document.getElementById('readingType').value;
 
     const response = await fetch('/tarot/reading', {
@@ -48,7 +61,7 @@ async function reading(event) {
     const result = await response.json();
 
     if (result && result.questions_and_cards && result.questions_and_cards.length > 0) {
-        cardDisplay.innerHTML = ''; 
+        cardDisplay.innerHTML = '';
 
         // Array para armazenar promessas de carregamento das imagens
         const imagePromises = [];
@@ -60,7 +73,7 @@ async function reading(event) {
             columnDiv.classList.add('column', 'is-one-quarter');
 
             const questionElement = questionHeading(question);
-           
+
             const cardImage = document.createElement('img');
             const cardLink = document.createElement('a');
             cardImage.src = card.image_link;
@@ -100,16 +113,4 @@ async function reading(event) {
         // Esperar todas as imagens carregarem antes de esconder o loader
         await Promise.all(imagePromises);
     }
-
-    hide_loader();
-}
-
-function hide_loader() {
-    const loader = document.getElementById('drawCardButton');
-    loader.classList.remove('is-loading');
-}
-
-function show_loader() {
-    const loader = document.getElementById('drawCardButton');
-    loader.classList.add('is-loading');
 }

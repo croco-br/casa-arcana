@@ -27,40 +27,53 @@ app.mount(
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
-
+    return templates.TemplateResponse(request, "index.html")
 
 @app.get("/site.css", include_in_schema=False)
 async def site_stylesheet():
-    return FileResponse(ROOT / "site.css", media_type="text/css", headers={"Cache-Control": "public, max-age=300"})
+    return FileResponse(
+        ROOT / "site.css", media_type="text/css",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 
 @app.get("/tokens.css", include_in_schema=False)
 async def design_tokens():
-    return FileResponse(ROOT / "tokens.css", media_type="text/css", headers={"Cache-Control": "public, max-age=300"})
-
-
-@app.get("/tokens.css", include_in_schema=False)
-async def design_tokens():
-    return FileResponse(ROOT / "tokens.css", media_type="text/css")
-
-
+    return FileResponse(
+        ROOT / "tokens.css", media_type="text/css",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 @app.middleware("http")
 async def cache_fingerprinted(request: Request, call_next):
     response = await call_next(request)
-    if request.query_params.get("v"):
+    # Only fingerprint-cache successes on static asset routes; a stale 404/4xx
+    # or a dynamic JSON/HTML endpoint must never be pinned for a year.
+    if (
+        200 <= response.status_code < 300
+        and request.query_params.get("v")
+        and "/static/" in request.url.path
+    ):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
 @app.post("/tarot/reading", response_class=JSONResponse)
 async def tarot_reading(request: Request):
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422, detail="Corpo da requisição não é JSON válido"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=422, detail="Corpo da requisição deve ser um objeto JSON")
     reading_type = payload.get("reading_type")
     try:
         result = generate_reading(reading_type)
-    except (KeyError, TypeError):
-        raise HTTPException(status_code=422, detail="Tipo de leitura desconhecido")
+    except (KeyError, TypeError) as exc:
+        raise HTTPException(
+            status_code=422, detail="Tipo de leitura desconhecido"
+        ) from exc
     for _, card in result["questions_and_cards"]:
         image_path = card.get("image_link", "")
         if image_path.startswith("/static/"):
@@ -75,8 +88,8 @@ async def tarot_page(request: Request):
         for key, value in readings.get("reading_list", {}).items()
     }
     return tarot_templates.TemplateResponse(
-        "index.html",
-        {"request": request, "static_prefix": "/tarot/static", "reading_questions": reading_questions},
+        request, "index.html",
+        {"static_prefix": "/tarot/static", "reading_questions": reading_questions},
     )
 
 app.mount("/sound", sound_app, name="sound")
