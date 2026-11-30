@@ -2,10 +2,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from features.static_url import FingerprintedStaticFiles, fingerprinted
 from features.tarot.engine import generate_reading, readings
-from features.static_url import fingerprinted
 from features.sound.app.main import app as sound_app
 from features.oracle.app.main import app as oracle_app
 from features.natal.app.main import app as natal_app
@@ -20,7 +19,7 @@ tarot_templates.env.globals["static_url"] = fingerprinted(
 
 app.mount(
     "/tarot/static",
-    StaticFiles(directory=ROOT / "features" / "tarot" / "static"),
+    FingerprintedStaticFiles(directory=ROOT / "features" / "tarot" / "static"),
     name="tarot-static",
 )
 
@@ -45,16 +44,17 @@ async def design_tokens():
     )
 
 @app.middleware("http")
-async def cache_fingerprinted(request: Request, call_next):
+async def cache_policy(request: Request, call_next):
     response = await call_next(request)
-    # Only fingerprint-cache successes on static asset routes; a stale 404/4xx
-    # or a dynamic JSON/HTML endpoint must never be pinned for a year.
-    if (
-        200 <= response.status_code < 300
-        and request.query_params.get("v")
-        and "/static/" in request.url.path
-    ):
+    if 200 <= response.status_code < 300 and "/static/" in request.url.path:
+        # Content-hashed asset URLs (index.<digest>.js) never change content;
+        # they are immutable for a year. 404s and dynamic routes stay unpinned.
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif "text/html" in response.headers.get("content-type", ""):
+        # HTML references the hashed asset URLs. A heuristically cached HTML
+        # keeps old asset URLs alive after they stop existing (the tarot
+        # "show_loader is not defined" bug). HTML must always revalidate.
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 @app.post("/tarot/reading", response_class=JSONResponse)

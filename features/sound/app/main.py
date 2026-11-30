@@ -4,12 +4,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
-from features.static_url import fingerprinted
 from features.sound.app.engine import generate_audio, generate_audio_gzip
+from features.static_url import FingerprintedStaticFiles, fingerprinted
 
 app = FastAPI()
 # 30 s of 48 kHz sine compresses to ~1-2 % with gzip (2.9 MB -> ~40 KB);
@@ -17,7 +16,11 @@ app = FastAPI()
 app.add_middleware(GZipMiddleware)
 FEATURE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=FEATURE_DIR / "app" / "templates")
-app.mount("/static", StaticFiles(directory=FEATURE_DIR / "app" / "static"), name="static")
+app.mount(
+    "/static",
+    FingerprintedStaticFiles(directory=FEATURE_DIR / "app" / "static"),
+    name="static",
+)
 
 
 templates.env.globals["static_url"] = fingerprinted(FEATURE_DIR / "app" / "static", "sound:static")

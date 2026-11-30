@@ -1,0 +1,10 @@
+#!/bin/sh
+# Gate every commit on lint + full test suite (fast: ~2 s).
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+PY=.venv/bin/python
+[ -x "$PY" ] || PY=python3
+
+$PY -m ruff check .
+$PY -m pytest -q

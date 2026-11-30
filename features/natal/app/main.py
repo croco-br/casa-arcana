@@ -4,9 +4,7 @@ from fastapi import FastAPI
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.requests import Request
-from fastapi.staticfiles import StaticFiles
-
-from features.static_url import fingerprinted
+from features.static_url import FingerprintedStaticFiles, fingerprinted
 from features.natal.app.engine import calculate_chart
 from features.natal.app.models import ChartRequest
 from features.natal.app.glossary import as_dict as glossary_dict
@@ -16,7 +14,7 @@ app = FastAPI()
 FEATURE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=FEATURE_DIR / "app" / "templates")
 STATIC_DIR = FEATURE_DIR / "app" / "static"
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/static", FingerprintedStaticFiles(directory=STATIC_DIR), name="static")
 
 
 templates.env.globals["static_url"] = fingerprinted(STATIC_DIR, "natal:static")
