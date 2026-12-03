@@ -89,6 +89,77 @@ function chartHtml(chart) {
   `;
 }
 
+// --- method-specific views (mobile): each method shows only what is its own ---
+
+function daimonHtml(d) {
+  if (!d) return '<div class="error-box">Daimon indisponível.</div>';
+  return `
+    <div class="section-head">Agathadaimon</div>
+    <div class="interp">
+      <p><b>${d.name}</b> ${d.hebrew_letter ? `· ${d.hebrew_letter}` : ''}</p>
+      ${d.meaning ? `<p>${d.meaning}</p>` : ''}
+      ${d.description && d.description !== d.meaning ? `<p>${d.description}</p>` : ''}
+    </div>
+  `;
+}
+
+function fieldPointsHtml(chart, get, label) {
+  const rows = Object.entries(chart.points).map(([name, p]) => `
+    <div class="chart-point">
+      <div class="sym">${SYMBOLS[name] || '·'}</div>
+      <div class="who"><b>${POINT_LABELS[name] || name}</b><small>${p.sign} ${fmt(p.position)}°${get(p) ? ` · ${label}: ${get(p)}` : ''}</small></div>
+    </div>
+  `).join('');
+  return `<div class="section-head">${label}</div>${rows}`;
+}
+
+// Sephiroth tree (Etz Chaim) with the traditional planet->sephirah scheme,
+// annotated with each chart point's sign. Classic 3-pillar layout.
+const SEPHIROTH_LAYOUT = {
+  Kether:   { x: 200, y: 40,  planet: 'neptune' },
+  Chockmah: { x: 330, y: 105, planet: 'uranus' },
+  Binah:    { x: 70,  y: 105, planet: 'saturn' },
+  Daath:    { x: 200, y: 160, planet: 'pluto' },
+  Chesed:   { x: 330, y: 215, planet: 'jupiter' },
+  Geburah:  { x: 70,  y: 215, planet: 'mars' },
+  Tiferet:  { x: 200, y: 270, planet: 'sun' },
+  Netzach:  { x: 330, y: 325, planet: 'venus' },
+  Hod:      { x: 70,  y: 325, planet: 'mercury' },
+  Yesod:    { x: 200, y: 380, planet: 'moon' },
+  Malkuth:  { x: 200, y: 445, planet: 'asc' },
+};
+const SEPHIROTH_PATHS = [
+  ['Kether', 'Chockmah'], ['Kether', 'Binah'], ['Chockmah', 'Binah'],
+  ['Chockmah', 'Tiferet'], ['Binah', 'Geburah'], ['Chockmah', 'Chesed'],
+  ['Chesed', 'Geburah'], ['Chesed', 'Tiferet'], ['Geburah', 'Tiferet'],
+  ['Chesed', 'Netzach'], ['Geburah', 'Hod'], ['Netzach', 'Hod'],
+  ['Netzach', 'Yesod'], ['Hod', 'Yesod'], ['Tiferet', 'Yesod'],
+  ['Yesod', 'Malkuth'], ['Tiferet', 'Malkuth'], ['Daath', 'Tiferet'],
+  ['Daath', 'Chesed'], ['Daath', 'Geburah'],
+];
+
+function sephirothHtml(chart) {
+  const nodes = Object.entries(SEPHIROTH_LAYOUT).map(([name, { x, y, planet }]) => {
+    const p = chart.points[planet];
+    const sign = p ? `${SYMBOLS[planet]} ${p.sign} ${fmt(p.position)}°` : name;
+    return `
+      <g>
+        <circle cx="${x}" cy="${y}" r="26" fill="var(--paper3)" stroke="var(--rule)"></circle>
+        <text x="${x}" y="${y - 34}" text-anchor="middle" font-size="10" fill="var(--muted)">${name}</text>
+        <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="16" fill="var(--accent)">${SYMBOLS[planet] || '·'}</text>
+        <text x="${x}" y="${y + 40}" text-anchor="middle" font-size="10" fill="var(--muted)">${sign}</text>
+      </g>
+    `;
+  }).join('');
+  const lines = SEPHIROTH_PATHS.map(([a, b]) => {
+    const A = SEPHIROTH_LAYOUT[a], B = SEPHIROTH_LAYOUT[b];
+    return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="var(--rule)" stroke-width="1"></line>`;
+  }).join('');
+  return `
+    <div class="section-head">Sephirah</div>
+    <svg viewBox="0 0 400 490" style="width:100%; max-width:400px; display:block; margin:12px auto">${lines}${nodes}</svg>
+  `;
+}
 export async function render(root) {
   root.innerHTML = `
     <h1>Mapa natal</h1>
@@ -154,17 +225,18 @@ export async function render(root) {
         method: root.querySelector('#n-method').value,
       };
       const out = await calculateChart(payload);
-      let html = chartHtml(out.chart);
-      html += interpHtml(out.interpretation);
-      if (out.daimon) {
-        const d = out.daimon;
-        html += `
-          <div class="section-head">Daimon</div>
-          <div class="interp">
-            <p><b>${d.name}</b> ${d.hebrew_letter ? `· ${d.hebrew_letter}` : ''}</p>
-            <p>${d.description || d.meaning || ''}</p>
-          </div>
-        `;
+      const method = root.querySelector('#n-method').value;
+      let html = '';
+      if (method === 'agathadaimon') {
+        html = daimonHtml(out.interpretation.agathadaimon || out.daimon);
+      } else if (method === 'sephiroth') {
+        html = sephirothHtml(out.chart);
+      } else if (method === 'angels') {
+        html = fieldPointsHtml(out.chart, (p) => p.angel, 'Anjo') + (out.interpretation ? interpHtml(out.interpretation) : '');
+      } else if (method === 'hermetic') {
+        html = fieldPointsHtml(out.chart, (p) => p.hermetic_title, 'Título hermético');
+      } else {
+        html = chartHtml(out.chart) + interpHtml(out.interpretation);
       }
       result.innerHTML = html;
     } catch (err) {

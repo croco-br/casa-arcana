@@ -13,6 +13,8 @@ function currentPath() {
   return raw.split('?')[0];
 }
 
+let currentModule = null;
+
 async function navigate() {
   const path = currentPath();
   const load = routes[path] || routes['/'];
@@ -21,9 +23,11 @@ async function navigate() {
     else a.removeAttribute('aria-current');
   });
   try {
-    const { render } = await load();
+    const mod = await load();
+    if (currentModule && typeof currentModule.stop === 'function') currentModule.stop();
+    currentModule = mod;
     view.innerHTML = '';
-    await render(view);
+    await mod.render(view);
   } catch (err) {
     view.innerHTML = `<div class="error-box">Não foi possível abrir esta seção: ${err.message}</div>`;
   }

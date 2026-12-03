@@ -16,6 +16,8 @@ function audioContext() {
   }
 }
 
+let activeNote = null;
+
 function stopAudio() {
   if (!activeNodes) return;
   const { oscs, gain } = activeNodes;
@@ -25,9 +27,19 @@ function stopAudio() {
   const toStop = oscs.slice();
   setTimeout(() => toStop.forEach((o) => { try { o.stop(); } catch { /* already stopped */ } }), 150);
   activeNodes = null;
+  activeNote = null;
 }
 
+export function stop() {
+  stopAudio();
+}
+
+// Toggle: same note again stops it, a different note switches.
 function playNote(name) {
+  if (activeNote === name) {
+    stopAudio();
+    return 'stopped';
+  }
   const freqs = noteFrequencies(soundDb, name);
   if (!freqs.length) return false;
   const ac = audioContext();
@@ -51,8 +63,10 @@ function playNote(name) {
   });
 
   activeNodes = { oscs, gain: master };
+  activeNote = name;
   return true;
 }
+
 
 const FREQUENCY_LABELS = {
   'Foundation': 'Frequência de fundação: 174 Hz',
@@ -140,32 +154,38 @@ export async function render(root) {
 
   setupChakraImage(root, (note) => {
     const played = playNote(note);
-    root.querySelector('#chakraHint').textContent = played === null
-      ? 'Áudio indisponível neste aparelho.'
-      : played
-        ? `Tocando ${note}. Toque em outro chakra para trocar.`
-        : `Sem frequências para ${note}.`;
+    root.querySelector('#chakraHint').textContent = played === 'stopped'
+      ? `Som de ${note} parado.`
+      : played === null
+        ? 'Áudio indisponível neste aparelho.'
+        : played
+          ? `Tocando ${note}. Toque em outro chakra para trocar.`
+          : `Sem frequências para ${note}.`;
   });
 
   root.querySelectorAll('.chakra-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       const note = chip.dataset.note;
       const played = playNote(note);
-      root.querySelector('#chakraHint').textContent = played === null
-        ? 'Áudio indisponível neste aparelho.'
-        : played
-          ? `Tocando ${note}.`
-          : `Sem frequências para ${note}.`;
+      root.querySelector('#chakraHint').textContent = played === 'stopped'
+        ? `Som de ${note} parado.`
+        : played === null
+          ? 'Áudio indisponível neste aparelho.'
+          : played
+            ? `Tocando ${note}.`
+            : `Sem frequências para ${note}.`;
     });
   });
 
   root.querySelector('#playFreq').addEventListener('click', () => {
     const name = root.querySelector('#frequency-select').value;
     const played = playNote(name);
-    root.querySelector('#freqHint').textContent = played === null
-      ? 'Áudio indisponível neste aparelho.'
-      : played
-        ? `Tocando ${FREQUENCY_LABELS[name]}. Escolha outra e toque para trocar.`
-        : 'Sem frequências para esta nota.';
+    root.querySelector('#freqHint').textContent = played === 'stopped'
+      ? 'Som parado.'
+      : played === null
+        ? 'Áudio indisponível neste aparelho.'
+        : played
+          ? `Tocando ${FREQUENCY_LABELS[name]}. Escolha outra ou toque de novo para parar.`
+          : 'Sem frequências para esta nota.';
   });
 }
