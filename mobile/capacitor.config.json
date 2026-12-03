@@ -1,7 +1,7 @@
 {
   "appId": "app.casaarcana.mobile",
   "appName": "Casa Arcana",
-  "webDir": ".",
+  "webDir": "www",
   "android": {
     "backgroundColor": "#F3EAD8"
   },

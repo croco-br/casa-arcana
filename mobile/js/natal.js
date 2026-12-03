@@ -23,12 +23,20 @@ function fmt(n) {
   return Number(n).toFixed(2);
 }
 
+// "Tenth_House" -> "Casa 10" (kerykeion emits English ordinals).
+const ORDINALS = { First: 1, Second: 2, Third: 3, Fourth: 4, Fifth: 5, Sixth: 6, Seventh: 7, Eighth: 8, Ninth: 9, Tenth: 10, Eleventh: 11, Twelfth: 12 };
+
+function houseLabel(house) {
+  const n = ORDINALS[String(house).split('_')[0]];
+  return n ? `Casa ${n}` : house;
+}
+
 function pointHtml(name, p) {
   const extra = [];
   if (p.retrograde) extra.push('retrógrado');
   if (p.element) extra.push(p.element);
   if (p.quality) extra.push(p.quality);
-  if (p.house) extra.push(p.house);
+  if (p.house) extra.push(houseLabel(p.house));
   return `
     <div class="chart-point">
       <div class="sym">${SYMBOLS[name] || '·'}</div>
@@ -36,6 +44,37 @@ function pointHtml(name, p) {
       <div class="pos"><b>${p.sign} ${fmt(p.position)}°</b><small>${fmt(p.lon)}° · decan ${p.decan}</small></div>
     </div>
   `;
+}
+
+function interpHtml(interp) {
+  if (!interp) return '';
+  if (typeof interp === 'string') return `<div class="interp">${interp}</div>`;
+  let html = `<div class="section-head">Interpretação</div>`;
+  if (interp.method_intro) html += `<div class="interp"><p>${interp.method_intro}</p></div>`;
+  for (const p of interp.points || []) {
+    html += `
+      <div class="interp">
+        <p><b>${p.glyph || ''} ${p.name}</b> — ${p.title || ''} (${p.sign_name || ''} ${fmt(p.position)}°${p.retrograde ? ', retrógrado' : ''})</p>
+        <p>${p.planet_description || ''}</p>
+        <p><b>Luz:</b> ${p.planet_light || ''}</p>
+        ${p.planet_shadow ? `<p><b>Sombra:</b> ${p.planet_shadow}</p>` : ''}
+        ${p.planet_integration ? `<p><b>Integração:</b> ${p.planet_integration}</p>` : ''}
+        ${p.method_text ? `<p><b>${p.method_label || ''}</b> ${p.method_text}</p>` : ''}
+      </div>
+    `;
+  }
+  for (const a of interp.aspects || []) {
+    html += `
+      <div class="interp">
+        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || a.aspect}</b> — ${a.a} × ${a.b} (orbe ${fmt(a.orb)}°)</p>
+        <p>${a.description || ''}</p>
+      </div>
+    `;
+  }
+  if (interp.agathadaimon) {
+    html += `<div class="section-head">Daimon</div><div class="interp"><p>${typeof interp.agathadaimon === 'string' ? interp.agathadaimon : JSON.stringify(interp.agathadaimon)}</p></div>`;
+  }
+  return html;
 }
 
 function chartHtml(chart) {
@@ -50,7 +89,7 @@ function chartHtml(chart) {
   `;
 }
 
-export async function renderNatal(root) {
+export async function render(root) {
   root.innerHTML = `
     <h1>Mapa natal</h1>
     <p class="lede">O céu de um momento específico, calculado no aparelho.</p>
@@ -116,8 +155,17 @@ export async function renderNatal(root) {
       };
       const out = await calculateChart(payload);
       let html = chartHtml(out.chart);
-      if (out.interpretation) html += `<div class="interp">${out.interpretation}</div>`;
-      if (out.daimon) html += `<div class="section-head">Daimon</div><div class="interp">${out.daimon.summary || out.daimon.description || JSON.stringify(out.daimon)}</div>`;
+      html += interpHtml(out.interpretation);
+      if (out.daimon) {
+        const d = out.daimon;
+        html += `
+          <div class="section-head">Daimon</div>
+          <div class="interp">
+            <p><b>${d.name}</b> ${d.hebrew_letter ? `· ${d.hebrew_letter}` : ''}</p>
+            <p>${d.description || d.meaning || ''}</p>
+          </div>
+        `;
+      }
       result.innerHTML = html;
     } catch (err) {
       result.innerHTML = `<div class="error-box">${err.message || 'Não foi possível calcular o mapa.'}</div>`;
