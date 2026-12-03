@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção B — Pergaminho</title>
+<style>
+  :root {
+    --paper: #f3ead8;
+    --paper2: #ece0c8;
+    --ink: #2c2418;
+    --muted: #7a6a52;
+    --rule: #c8b593;
+    --accent: #7a2e1e;
+    --gold: #a07c2e;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #23201a; display: flex; justify-content: center; padding: 24px; }
+  .phone {
+    width: 412px; height: 892px; border-radius: 28px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(140% 60% at 50% 0%, #f7efe1, transparent),
+      var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 2px #000, 0 30px 80px rgba(0,0,0,.6);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .status { height: 44px; display: flex; justify-content: space-between; padding: 0 24px; font-size: 13px; color: var(--muted); align-items: center; }
+  .scroll { padding: 10px 26px 110px; }
+  .mast { text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
+  .mast .star { font-size: 22px; color: var(--gold); letter-spacing: 8px; }
+  .mast h1 { font-size: 34px; font-weight: 400; letter-spacing: 1px; margin-top: 6px; }
+  .mast .sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .entry { padding: 20px 0; border-bottom: 1px solid var(--rule); display: flex; gap: 16px; }
+  .entry:last-child { border-bottom: 0; }
+  .entry .num { font-size: 26px; color: var(--gold); font-style: italic; width: 34px; flex: none; text-align: center; }
+  .entry h3 { font-size: 19px; font-weight: 500; letter-spacing: .3px; }
+  .entry p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 5px; }
+  .entry .go { display: inline-block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-top: 8px; border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+  .plate { margin: 22px 0; text-align: center; }
+  .plate .circle {
+    width: 150px; height: 150px; margin: 0 auto; border-radius: 50%;
+    border: 1px solid var(--rule); position: relative;
+    background: radial-gradient(circle, #fbf4e6 55%, #f0e2c6);
+  }
+  .plate .circle::after {
+    content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed var(--gold);
+  }
+  .plate .center { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--accent); }
+  .plate figcaption { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+  .nav {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 78px;
+    display: flex; justify-content: space-around; align-items: flex-start; padding-top: 12px;
+    background: var(--paper2); border-top: 1px solid var(--rule);
+  }
+  .nav div { text-align: center; font-size: 10.5px; color: var(--muted); letter-spacing: .5px; width: 62px; }
+  .nav .ic { font-size: 19px; display: block; margin-bottom: 4px; color: var(--ink); }
+  .nav .on { color: var(--accent); font-weight: 700; }
+  .nav .on .ic { color: var(--accent); }
+  .gesture { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 120px; height: 4px; border-radius: 4px; background: rgba(44,36,24,.4); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>21:42</span><span>▲ ● ▮</span></div>
+  <div class="scroll">
+    <div class="mast">
+      <div class="star">✶ ✶ ✶</div>
+      <h1>Casa Arcana</h1>
+      <div class="sub">Símbolos · Céu · Som</div>
+    </div>
+
+    <figure class="plate">
+      <div class="circle"><div class="center">☉</div></div>
+      <figcaption>Lua em Câncer — 3 de dezembro</figcaption>
+    </figure>
+
+    <div class="entry">
+      <div class="num">I</div>
+      <div>
+        <h3>Tarot</h3>
+        <p>Tiragens guiadas sobre o baralho clássico de setenta e oito lâminas.</p>
+        <span class="go">Abrir</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="num">II</div>
+      <div>
+        <h3>Oráculo astrológico</h3>
+        <p>Uma consulta simbólica a partir de três dados: momento, lugar e pergunta.</p>
+        <span class="go">Abrir</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="num">III</div>
+      <div>
+        <h3>Mapa natal</h3>
+        <p>O céu do seu nascimento, calculado no próprio aparelho.</p>
+        <span class="go">Abrir</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="num">IV</div>
+      <div>
+        <h3>Sons &amp; frequências</h3>
+        <p>Tons puros e batimentos para meditação e relaxamento.</p>
+        <span class="go">Abrir</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="on"><span class="ic">☰</span>Índice</div>
+    <div><span class="ic">🜂</span>Tarot</div>
+    <div><span class="ic">◐</span>Som</div>
+    <div><span class="ic">✧</span>Natal</div>
+    <div><span class="ic">☉</span>Oráculo</div>
+  </div>
+  <div class="gesture"></div>
+</div>
+</body>
+</html>

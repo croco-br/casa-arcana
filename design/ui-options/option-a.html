@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção A — Astral Glass</title>
+<style>
+  :root {
+    --bg: #070b16;
+    --surface: rgba(255,255,255,.055);
+    --border: rgba(160,180,255,.16);
+    --ink: #e8ecff;
+    --muted: #9aa6d0;
+    --accent: #8f7bff;
+    --accent2: #4fd8c2;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body {
+    background: #1a1a1f;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    font-family: system-ui, sans-serif;
+  }
+  .phone {
+    width: 412px;
+    height: 892px;
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    color: var(--ink);
+    background:
+      radial-gradient(120% 70% at 80% -10%, rgba(143,123,255,.28), transparent 60%),
+      radial-gradient(100% 60% at 0% 110%, rgba(79,216,194,.14), transparent 55%),
+      var(--bg);
+    box-shadow: 0 0 0 2px #000, 0 30px 80px rgba(0,0,0,.6);
+  }
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 13px; color: var(--muted); }
+  .scroll { padding: 8px 20px 100px; }
+  .greet { font-size: 30px; font-weight: 600; letter-spacing: -.5px; line-height: 1.2; }
+  .greet em { font-style: normal; color: var(--accent); }
+  .date { color: var(--muted); font-size: 13px; margin-top: 6px; letter-spacing: .4px; }
+  .card {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    backdrop-filter: blur(10px);
+  }
+  .card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .card p { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 6px; }
+  .glyph { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; flex: none; }
+  .tarot .glyph { background: linear-gradient(135deg, #8f7bff33, #4fd8c233); }
+  .som .glyph { background: #4fd8c226; }
+  .natal .glyph { background: #8f7bff26; }
+  .oraculo .glyph { background: #ffd47926; }
+  .cta {
+    margin-top: 12px; display: inline-block; font-size: 12px; font-weight: 600;
+    color: var(--accent2); letter-spacing: .3px;
+  }
+  .reading {
+    margin-top: 18px;
+    border-radius: 20px;
+    padding: 20px;
+    background: linear-gradient(160deg, rgba(143,123,255,.20), rgba(79,216,194,.08));
+    border: 1px solid var(--border);
+  }
+  .reading .tag { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); font-weight: 700; }
+  .reading h4 { font-size: 17px; margin-top: 6px; font-weight: 600; }
+  .reading p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+  .moon {
+    position: absolute; top: 96px; right: 22px; width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f5f2ff, #b7a8ff 60%, #6d5bd0);
+    box-shadow: 0 0 40px rgba(143,123,255,.5);
+    opacity: .9;
+  }
+  .nav {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 76px;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    padding-top: 10px;
+    background: rgba(7,11,22,.86);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+  }
+  .nav div { text-align: center; font-size: 10.5px; color: var(--muted); width: 60px; }
+  .nav .ic { font-size: 20px; display: block; margin-bottom: 4px; }
+  .nav .on { color: var(--accent); font-weight: 600; }
+  .nav .on .ic { filter: drop-shadow(0 0 8px rgba(143,123,255,.9)); }
+  .gesture { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>21:42</span><span>▲ ● ▮</span></div>
+  <div class="moon"></div>
+  <div class="scroll">
+    <div class="greet">Boa noite,<br><em>explorador</em>.</div>
+    <div class="date">QUARTA · 3 DEZ · LUA EM CÂNCER</div>
+
+    <div class="reading">
+      <div class="tag">Carta do dia</div>
+      <h4>A Estrela — XVII</h4>
+      <p>Inspiração e renovação. Um bom dia para começar algo que importa de verdade.</p>
+    </div>
+
+    <div class="card tarot">
+      <h3><span class="glyph">🜂</span> Tarot</h3>
+      <p>Tiragens de uma a três cartas, com interpretações guiadas pergunta por pergunta.</p>
+      <span class="cta">Puxar cartas →</span>
+    </div>
+
+    <div class="card som">
+      <h3><span class="glyph">◐</span> Sons &amp; frequências</h3>
+      <p>Tons puros e batimentos para meditação, chakras e relaxamento.</p>
+      <span class="cta">Tocar →</span>
+    </div>
+
+    <div class="card natal">
+      <h3><span class="glyph">✧</span> Mapa natal</h3>
+      <p>Calculado no próprio aparelho — funciona sem internet.</p>
+      <span class="cta">Calcular →</span>
+    </div>
+
+    <div class="card oraculo">
+      <h3><span class="glyph">☉</span> Oráculo astrológico</h3>
+      <p>Uma consulta simbólica a partir de três dados: momento, lugar e pergunta.</p>
+      <span class="cta">Consultar →</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="on"><span class="ic">◎</span>Início</div>
+    <div><span class="ic">🜂</span>Tarot</div>
+    <div><span class="ic">◐</span>Som</div>
+    <div><span class="ic">✧</span>Natal</div>
+    <div><span class="ic">☉</span>Oráculo</div>
+  </div>
+  <div class="gesture"></div>
+</div>
+</body>
+</html>
