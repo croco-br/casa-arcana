@@ -1,11 +1,12 @@
 import { calculateChart, resolveLocation } from './natal-engine.js';
+import { t, signName, elementName, qualityName, aspectName, pointName, countryName } from './i18n.js';
 
 const METHODS = {
-  traditional: 'Tradicional',
-  hermetic: 'Hermeticismo',
-  angels: 'Anjos',
-  sephiroth: 'Sephirah',
-  agathadaimon: 'Agathadaimon',
+  traditional: 'method_traditional',
+  hermetic: 'method_hermetic',
+  angels: 'method_angels',
+  sephiroth: 'method_sephiroth',
+  agathadaimon: 'method_agathadaimon',
 };
 
 const SYMBOLS = {
@@ -14,34 +15,34 @@ const SYMBOLS = {
 };
 
 const POINT_LABELS = {
-  sun: 'Sol', moon: 'Lua', mercury: 'Mercúrio', venus: 'Vênus', mars: 'Marte',
-  jupiter: 'Júpiter', saturn: 'Saturno', uranus: 'Urano', neptune: 'Netuno',
-  pluto: 'Plutão', asc: 'Ascendente',
+  sun: 'point_sun', moon: 'point_moon', mercury: 'point_mercury', venus: 'point_venus', mars: 'point_mars',
+  jupiter: 'point_jupiter', saturn: 'point_saturn', uranus: 'point_uranus', neptune: 'point_neptune',
+  pluto: 'point_pluto', asc: 'point_asc',
 };
 
 function fmt(n) {
   return Number(n).toFixed(2);
 }
 
-// "Tenth_House" -> "Casa 10" (kerykeion emits English ordinals).
+// kerykeion emits English ordinals ("Tenth_House"); show "Casa/House/Casa N".
 const ORDINALS = { First: 1, Second: 2, Third: 3, Fourth: 4, Fifth: 5, Sixth: 6, Seventh: 7, Eighth: 8, Ninth: 9, Tenth: 10, Eleventh: 11, Twelfth: 12 };
 
 function houseLabel(house) {
   const n = ORDINALS[String(house).split('_')[0]];
-  return n ? `Casa ${n}` : house;
+  return n ? `${t('natal_house')} ${n}` : house;
 }
 
 function pointHtml(name, p) {
   const extra = [];
-  if (p.retrograde) extra.push('retrógrado');
-  if (p.element) extra.push(p.element);
-  if (p.quality) extra.push(p.quality);
+  if (p.retrograde) extra.push(t('natal_retrograde'));
+  if (p.element) extra.push(elementName(p.element));
+  if (p.quality) extra.push(qualityName(p.quality));
   if (p.house) extra.push(houseLabel(p.house));
   return `
     <div class="chart-point">
       <div class="sym">${SYMBOLS[name] || '·'}</div>
-      <div class="who"><b>${POINT_LABELS[name] || name}</b><small>${extra.join(' · ') || '&nbsp;'}</small></div>
-      <div class="pos"><b>${p.sign} ${fmt(p.position)}°</b><small>${fmt(p.lon)}° · decan ${p.decan}</small></div>
+      <div class="who"><b>${t(POINT_LABELS[name]) || name}</b><small>${extra.join(' · ') || '&nbsp;'}</small></div>
+      <div class="pos"><b>${signName(p.sign)} ${fmt(p.position)}°</b><small>${fmt(p.lon)}° · ${t('natal_decan')} ${p.decan}</small></div>
     </div>
   `;
 }
@@ -49,16 +50,16 @@ function pointHtml(name, p) {
 function interpHtml(interp) {
   if (!interp) return '';
   if (typeof interp === 'string') return `<div class="interp">${interp}</div>`;
-  let html = `<div class="section-head">Interpretação</div>`;
+  let html = `<div class="section-head">${t('natal_interp')}</div>`;
   if (interp.method_intro) html += `<div class="interp"><p>${interp.method_intro}</p></div>`;
   for (const p of interp.points || []) {
     html += `
       <div class="interp">
-        <p><b>${p.glyph || ''} ${p.name}</b> — ${p.title || ''} (${p.sign_name || ''} ${fmt(p.position)}°${p.retrograde ? ', retrógrado' : ''})</p>
+        <p><b>${p.glyph || ''} ${p.name}</b> — ${p.title || ''} (${p.sign_name || ''} ${fmt(p.position)}°${p.retrograde ? `, ${t('natal_retrograde')}` : ''})</p>
         <p>${p.planet_description || ''}</p>
-        <p><b>Luz:</b> ${p.planet_light || ''}</p>
-        ${p.planet_shadow ? `<p><b>Sombra:</b> ${p.planet_shadow}</p>` : ''}
-        ${p.planet_integration ? `<p><b>Integração:</b> ${p.planet_integration}</p>` : ''}
+        <p><b>${t('natal_light')}:</b> ${p.planet_light || ''}</p>
+        ${p.planet_shadow ? `<p><b>${t('natal_shadow')}:</b> ${p.planet_shadow}</p>` : ''}
+        ${p.planet_integration ? `<p><b>${t('natal_integration')}:</b> ${p.planet_integration}</p>` : ''}
         ${p.method_text ? `<p><b>${p.method_label || ''}</b> ${p.method_text}</p>` : ''}
       </div>
     `;
@@ -66,13 +67,13 @@ function interpHtml(interp) {
   for (const a of interp.aspects || []) {
     html += `
       <div class="interp">
-        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || a.aspect}</b> — ${a.a} × ${a.b} (orbe ${fmt(a.orb)}°)</p>
+        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || aspectName(a.aspect)}</b> — ${pointName(a.a)} × ${pointName(a.b)} (orbe ${fmt(a.orb)}°)</p>
         <p>${a.description || ''}</p>
       </div>
     `;
   }
   if (interp.agathadaimon) {
-    html += `<div class="section-head">Daimon</div><div class="interp"><p>${typeof interp.agathadaimon === 'string' ? interp.agathadaimon : JSON.stringify(interp.agathadaimon)}</p></div>`;
+    html += `<div class="section-head">${t('natal_daimon')}</div>${daimonHtml(interp.agathadaimon)}`;
   }
   return html;
 }
@@ -80,34 +81,45 @@ function interpHtml(interp) {
 function chartHtml(chart) {
   const points = Object.entries(chart.points).map(([name, p]) => pointHtml(name, p)).join('');
   const aspects = (chart.aspects || [])
-    .map((a) => `<li>${POINT_LABELS[a.a] || a.a} — ${POINT_LABELS[a.b] || a.b}: ${a.type} (${fmt(a.orb)}°)</li>`)
+    .map((a) => `<li>${pointName(a.a)} — ${pointName(a.b)}: ${aspectName(a.type)} (${fmt(a.orb)}°)</li>`)
     .join('');
   return `
-    <div class="section-head">Pontos</div>
+    <div class="section-head">${t('natal_points')}</div>
     ${points}
-    ${aspects ? `<div class="section-head">Aspectos</div><ul style="margin:8px 0 0 18px; font-size:13px; color: var(--muted)">${aspects}</ul>` : ''}
+    ${aspects ? `<div class="section-head">${t('natal_aspects')}</div><ul style="margin:8px 0 0 18px; font-size:13px; color: var(--muted)">${aspects}</ul>` : ''}
   `;
 }
+
 
 // --- method-specific views (mobile): each method shows only what is its own ---
 
 function daimonHtml(d) {
-  if (!d) return '<div class="error-box">Daimon indisponível.</div>';
+  if (!d) return `<div class="error-box">${t('natal_daimon_missing')}</div>`;
   return `
-    <div class="section-head">Agathadaimon</div>
+    <div class="section-head">${t('natal_daimon')}</div>
     <div class="interp">
       <p><b>${d.name}</b> ${d.hebrew_letter ? `· ${d.hebrew_letter}` : ''}</p>
       ${d.meaning ? `<p>${d.meaning}</p>` : ''}
-      ${d.description && d.description !== d.meaning ? `<p>${d.description}</p>` : ''}
+      ${(d.letters || []).map((l) => `
+        <p><b>${l.point} → ${l.letter} ${l.hebrew || ''}</b><br>${l.description || ''}</p>
+      `).join('')}
+      ${d.suffix ? `<p><b>${d.suffix}</b>${d.suffix_meaning ? ` — ${d.suffix_meaning}` : ''}</p>` : ''}
+      ${d.description && d.description !== d.meaning && !(d.letters || []).length ? `<p>${d.description}</p>` : ''}
     </div>
   `;
+}
+
+// kerykeion emits "Cap (Nemamiah)" — show the sign in the active language.
+function localizeAngel(angel) {
+  const m = /^(\w{3})\s*\((.+)\)$/.exec(angel || "");
+  return m ? `${signName(m[1])} (${m[2]})` : angel;
 }
 
 function fieldPointsHtml(chart, get, label) {
   const rows = Object.entries(chart.points).map(([name, p]) => `
     <div class="chart-point">
       <div class="sym">${SYMBOLS[name] || '·'}</div>
-      <div class="who"><b>${POINT_LABELS[name] || name}</b><small>${p.sign} ${fmt(p.position)}°${get(p) ? ` · ${label}: ${get(p)}` : ''}</small></div>
+      <div class="who"><b>${t(POINT_LABELS[name]) || name}</b><small>${signName(p.sign)} ${fmt(p.position)}°${get(p) ? ` · ${label}: ${get(p)}` : ''}</small></div>
     </div>
   `).join('');
   return `<div class="section-head">${label}</div>${rows}`;
@@ -141,7 +153,7 @@ const SEPHIROTH_PATHS = [
 function sephirothHtml(chart) {
   const nodes = Object.entries(SEPHIROTH_LAYOUT).map(([name, { x, y, planet }]) => {
     const p = chart.points[planet];
-    const sign = p ? `${SYMBOLS[planet]} ${p.sign} ${fmt(p.position)}°` : name;
+    const sign = p ? `${signName(p.sign)} ${fmt(p.position)}°` : name;
     return `
       <g>
         <circle cx="${x}" cy="${y}" r="26" fill="var(--paper3)" stroke="var(--rule)"></circle>
@@ -156,29 +168,29 @@ function sephirothHtml(chart) {
     return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="var(--rule)" stroke-width="1"></line>`;
   }).join('');
   return `
-    <div class="section-head">Sephirah</div>
+    <div class="section-head">${t('natal_sephirah')}</div>
     <svg viewBox="0 0 400 490" style="width:100%; max-width:400px; display:block; margin:12px auto">${lines}${nodes}</svg>
   `;
 }
 export async function render(root) {
   root.innerHTML = `
-    <h1>Mapa natal</h1>
-    <p class="lede">O céu de um momento específico, calculado no aparelho.</p>
+    <h1>${t('natal_title')}</h1>
+    <p class="lede">${t('natal_lede')}</p>
     <form id="natalForm">
-      <label class="field-label" for="n-name">Nome (opcional)</label>
+      <label class="field-label" for="n-name">${t('natal_name')}</label>
       <input type="text" id="n-name" autocomplete="off">
-      <label class="field-label" for="n-date">Data de nascimento</label>
+      <label class="field-label" for="n-date">${t('natal_date')}</label>
       <input type="date" id="n-date" required>
-      <label class="field-label" for="n-time">Hora local</label>
+      <label class="field-label" for="n-time">${t('natal_time')}</label>
       <input type="time" id="n-time" required>
-      <label class="field-label" for="n-city">Cidade</label>
-      <input type="text" id="n-city" required list="cityList" autocomplete="off" placeholder="Ex.: Campinas, São Paulo, Brasil">
+      <label class="field-label" for="n-city">${t('natal_city')}</label>
+      <input type="text" id="n-city" required list="cityList" autocomplete="off" placeholder="${t('natal_city_ph')}">
       <datalist id="cityList"></datalist>
-      <label class="field-label" for="n-method">Método</label>
+      <label class="field-label" for="n-method">${t('natal_method')}</label>
       <select id="n-method">
-        ${Object.entries(METHODS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}
+        ${Object.entries(METHODS).map(([k, v]) => `<option value="${k}">${t(v)}</option>`).join('')}
       </select>
-      <button class="btn" type="submit">Calcular</button>
+      <button class="btn" type="submit">${t('natal_calculate')}</button>
     </form>
     <div id="natalResult"></div>
   `;
@@ -186,6 +198,13 @@ export async function render(root) {
   const result = root.querySelector('#natalResult');
   const cityInput = root.querySelector('#n-city');
   const datalist = root.querySelector('#cityList');
+
+// datalist shows localized country labels but keeps the value the engine resolves.
+function localizeSuggestion(s) {
+  const sep = s.lastIndexOf(', ');
+  if (sep < 0) return s;
+  return `${s.slice(0, sep)}, ${countryName(s.slice(sep + 2))}`;
+}
 
   // Suggest cities as you type (offline db).
   let suggestTimer = null;
@@ -196,7 +215,7 @@ export async function render(root) {
       if (q.length < 2) { datalist.innerHTML = ''; return; }
       try {
         const matches = await resolveLocation.suggest(q);
-        datalist.innerHTML = matches.slice(0, 8).map((m) => `<option value="${m}">`).join('');
+        datalist.innerHTML = matches.slice(0, 8).map((m) => `<option value="${m}">${localizeSuggestion(m)}</option>`).join('');
       } catch { /* suggestion failure is non-fatal */ }
     }, 250);
   });
@@ -213,7 +232,7 @@ export async function render(root) {
       try {
         loc = await resolveLocation(city);
       } catch (err) {
-        result.innerHTML = `<div class="error-box">${err.message || 'Cidade não encontrada.'}</div>`;
+        result.innerHTML = `<div class="error-box">${err.message || t('natal_city_error')}</div>`;
         button.disabled = false;
         return;
       }
@@ -232,15 +251,15 @@ export async function render(root) {
       } else if (method === 'sephiroth') {
         html = sephirothHtml(out.chart);
       } else if (method === 'angels') {
-        html = fieldPointsHtml(out.chart, (p) => p.angel, 'Anjo') + (out.interpretation ? interpHtml(out.interpretation) : '');
+        html = fieldPointsHtml(out.chart, (p) => localizeAngel(p.angel), t('natal_angel')) + (out.interpretation ? interpHtml(out.interpretation) : '');
       } else if (method === 'hermetic') {
-        html = fieldPointsHtml(out.chart, (p) => p.hermetic_title, 'Título hermético');
+        html = fieldPointsHtml(out.chart, (p) => p.hermetic_title, t('natal_hermetic'));
       } else {
         html = chartHtml(out.chart) + interpHtml(out.interpretation);
       }
       result.innerHTML = html;
     } catch (err) {
-      result.innerHTML = `<div class="error-box">${err.message || 'Não foi possível calcular o mapa.'}</div>`;
+      result.innerHTML = `<div class="error-box">${err.message || t('natal_calc_error')}</div>`;
     } finally {
       button.disabled = false;
     }
