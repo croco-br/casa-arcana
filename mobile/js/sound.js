@@ -1,5 +1,6 @@
 import soundDb from '../data/sound.json' with { type: 'json' };
 import { noteFrequencies, masterGain } from './synth.js';
+import { t } from './i18n.js';
 // Same synthesis contract as features/sound/app/engine.py: sum of sines
 // (0.25 amplitude each) over the note's frequency list, normalized.
 // Offline we synthesize live with the Web Audio API — no WAV files needed.
@@ -131,20 +132,20 @@ function setupChakraImage(container, onPick) {
 
 export async function render(root) {
   root.innerHTML = `
-    <h1>Som</h1>
-    <p class="lede">Tons puros e batimentos, sintetizados no aparelho. Toque de novo para parar.</p>
+    <h1>${t('sound_title')}</h1>
+    <p class="lede">${t('sound_lede')}</p>
 
-    <div class="section-head">Frequências</div>
-    <label class="field-label" for="frequency-select">Frequência</label>
+    <div class="section-head">${t('sound_freqs')}</div>
+    <label class="field-label" for="frequency-select">${t('sound_freq')}</label>
     <select id="frequency-select">
       ${Object.entries(FREQUENCY_LABELS)
         .filter(([k]) => soundDb[k])
         .map(([k, label]) => `<option value="${k}">${label}</option>`).join('')}
     </select>
-    <button class="btn" id="playFreq">Tocar</button>
+    <button class="btn" id="playFreq">${t('sound_play')}</button>
     <p class="hint" id="freqHint"></p>
 
-    <div class="section-head">Chakras</div>
+    <div class="section-head">${t('sound_chakras')}</div>
     <div>
       ${CHAKRAS.map((c) => `<button type="button" class="chakra-chip" data-note="${c}">${c}</button>`).join('')}
     </div>
@@ -154,26 +155,14 @@ export async function render(root) {
 
   setupChakraImage(root, (note) => {
     const played = playNote(note);
-    root.querySelector('#chakraHint').textContent = played === 'stopped'
-      ? `Som de ${note} parado.`
-      : played === null
-        ? 'Áudio indisponível neste aparelho.'
-        : played
-          ? `Tocando ${note}. Toque em outro chakra para trocar.`
-          : `Sem frequências para ${note}.`;
+    root.querySelector('#chakraHint').textContent = soundHint(played, note, true);
   });
 
   root.querySelectorAll('.chakra-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       const note = chip.dataset.note;
       const played = playNote(note);
-      root.querySelector('#chakraHint').textContent = played === 'stopped'
-        ? `Som de ${note} parado.`
-        : played === null
-          ? 'Áudio indisponível neste aparelho.'
-          : played
-            ? `Tocando ${note}.`
-            : `Sem frequências para ${note}.`;
+      root.querySelector('#chakraHint').textContent = soundHint(played, note, false);
     });
   });
 
@@ -181,11 +170,18 @@ export async function render(root) {
     const name = root.querySelector('#frequency-select').value;
     const played = playNote(name);
     root.querySelector('#freqHint').textContent = played === 'stopped'
-      ? 'Som parado.'
+      ? t('sound_stopped')
       : played === null
-        ? 'Áudio indisponível neste aparelho.'
+        ? t('sound_no_audio')
         : played
-          ? `Tocando ${FREQUENCY_LABELS[name]}. Escolha outra ou toque de novo para parar.`
-          : 'Sem frequências para esta nota.';
+          ? `${t('sound_playing')} ${FREQUENCY_LABELS[name]}. ${t('sound_play_more')}`
+          : t('sound_no_freqs');
   });
+}
+
+function soundHint(played, note, isMap) {
+  if (played === 'stopped') return `${t('sound_playing_note')} ${note} ${t('sound_stopped_note')}`;
+  if (played === null) return t('sound_no_audio');
+  if (played) return `${t('sound_playing_note')} ${note}.${isMap ? ` ${t('sound_play_switch')}` : ''}`;
+  return `${t('sound_no_freqs_note')} ${note}.`;
 }

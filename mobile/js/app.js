@@ -1,4 +1,14 @@
-const routes = {
+import { t, lang } from './i18n.js';
+
+// Localize the static shell once at boot.
+document.documentElement.lang = lang;
+document.querySelectorAll('.tabbar .lbl').forEach((el) => {
+  const route = el.closest('a').dataset.route;
+  const key = { '/': 'tab_home', '/tarot': 'tab_tarot', '/som': 'tab_sound', '/natal': 'tab_natal', '/oraculo': 'tab_oracle' }[route];
+  if (key) el.textContent = t(key);
+});
+
+ const routes = {
   '/': () => import('./views/home.js'),
   '/tarot': () => import('./tarot.js'),
   '/som': () => import('./sound.js'),
@@ -29,7 +39,7 @@ async function navigate() {
     view.innerHTML = '';
     await mod.render(view);
   } catch (err) {
-    view.innerHTML = `<div class="error-box">Não foi possível abrir esta seção: ${err.message}</div>`;
+    view.innerHTML = `<div class="error-box">${t('error_route')}: ${err.message}</div>`;
   }
 }
 

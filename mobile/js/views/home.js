@@ -1,45 +1,51 @@
+import { t } from '../i18n.js';
+import { languagePickerHtml, wireLanguagePicker } from '../lang-picker.js';
+
 export function render(root) {
   root.innerHTML = `
     <div class="mast">
       <div class="star">✶ ✶ ✶</div>
       <h1>Casa Arcana</h1>
-      <div class="sub">Símbolos · Céu · Som</div>
+      <div class="sub">${t('home_tagline')}</div>
     </div>
 
     <div class="entry">
       <div class="num">I</div>
       <div>
-        <h3>Tarot</h3>
-        <p>Tiragens guiadas sobre o baralho clássico de setenta e oito lâminas.</p>
-        <a class="go" href="#/tarot">Abrir</a>
+        <h3>${t('home_tarot')}</h3>
+        <p>${t('home_tarot_desc')}</p>
+        <a class="go" href="#/tarot">${t('open')}</a>
       </div>
     </div>
 
     <div class="entry">
       <div class="num">II</div>
       <div>
-        <h3>Oráculo astrológico</h3>
-        <p>Uma consulta simbólica a partir de três dados: momento, lugar e pergunta.</p>
-        <a class="go" href="#/oraculo">Abrir</a>
+        <h3>${t('home_oracle')}</h3>
+        <p>${t('home_oracle_desc')}</p>
+        <a class="go" href="#/oraculo">${t('open')}</a>
       </div>
     </div>
 
     <div class="entry">
       <div class="num">III</div>
       <div>
-        <h3>Mapa natal</h3>
-        <p>O céu do seu nascimento, calculado no próprio aparelho.</p>
-        <a class="go" href="#/natal">Abrir</a>
+        <h3>${t('home_natal')}</h3>
+        <p>${t('home_natal_desc')}</p>
+        <a class="go" href="#/natal">${t('open')}</a>
       </div>
     </div>
 
     <div class="entry">
       <div class="num">IV</div>
       <div>
-        <h3>Sons &amp; frequências</h3>
-        <p>Tons puros e batimentos para meditação e relaxamento.</p>
-        <a class="go" href="#/som">Abrir</a>
+        <h3>${t('home_sound')}</h3>
+        <p>${t('home_sound_desc')}</p>
+        <a class="go" href="#/som">${t('open')}</a>
       </div>
     </div>
+
+    <div style="margin-top: 24px">${languagePickerHtml()}</div>
   `;
+  wireLanguagePicker(root);
 }

@@ -1,5 +1,6 @@
 import cardsData from '../data/cards.json' with { type: 'json' };
 import readingsData from '../data/readings.json' with { type: 'json' };
+import { t } from './i18n.js';
 
 const cards = cardsData.tarot_cards;
 const readingList = readingsData.reading_list;
@@ -60,13 +61,13 @@ function cardHtml(pair) {
 
 export async function render(root) {
   root.innerHTML = `
-    <h1>Tarot</h1>
-    <p class="lede">Escolha uma tiragem e observe as cartas que surgirem.</p>
-    <label class="field-label" for="readingType">Escolha a leitura</label>
+    <h1>${t('tarot_title')}</h1>
+    <p class="lede">${t('tarot_lede')}</p>
+    <label class="field-label" for="readingType">${t('tarot_pick')}</label>
     <select id="readingType">
       ${Object.keys(READING_LABELS).map((k) => `<option value="${k}">${READING_LABELS[k]}</option>`).join('')}
     </select>
-    <button class="btn" id="drawButton">Sortear cartas</button>
+    <button class="btn" id="drawButton">${t('tarot_draw')}</button>
     <div class="card-grid" id="cardDisplay"></div>
   `;
 

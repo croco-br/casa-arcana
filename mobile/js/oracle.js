@@ -1,4 +1,5 @@
 // Port of features/oracle/app/static/script.js — the three dice stay identical.
+import { t } from './i18n.js';
 const planets = [
   { symbol: '☉', name: 'Sol', desc: 'Vitalidade e aquilo que ilumina a questão.' },
   { symbol: '☽', name: 'Lua', desc: 'Intuição, memória e o que ainda não foi dito.' },
@@ -64,14 +65,14 @@ const SHUFFLE_TICK_MS = 80;
 
 export async function render(root) {
   root.innerHTML = `
-    <h1>Oráculo Astrológico</h1>
-    <p class="lede">Três roda-globos: planeta, signo e número, cada um com sua sentença.</p>
+    <h1>${t('oracle_title')}</h1>
+    <p class="lede">${t('oracle_lede')}</p>
 
-    <div class="section-head">A consulta</div>
-    <label class="field-label" for="situacao">A situação</label>
-    <input type="text" id="situacao" autocomplete="off" placeholder="Sobre o que você quer consultar?">
-    <p class="hint" id="consulta-ajuda" data-role="hint">Escreva a situação e gire os três oráculos.</p>
-    <button class="btn" id="consultar">Consultar</button>
+    <div class="section-head">${t('oracle_consult')}</div>
+    <label class="field-label" for="situacao">${t('oracle_situation')}</label>
+    <input type="text" id="situacao" autocomplete="off" placeholder="${t('oracle_placeholder')}">
+    <p class="hint" id="consulta-ajuda" data-role="hint">${t('oracle_hint')}</p>
+    <button class="btn" id="consultar">${t('oracle_go')}</button>
 
     <div class="dice-row">
       <div class="die"><span class="glyph" id="dado1-glyph">?</span><div class="nome" id="dado1-nome">—</div><div class="desc" id="dado1-desc"></div></div>
@@ -93,14 +94,14 @@ export async function render(root) {
     const situacao = q.value.trim();
     if (!situacao) {
       helper.dataset.role = 'error';
-      helper.textContent = 'Escreva a situação antes de consultar os oráculos.';
+      helper.textContent = t('oracle_error_empty');
       q.setAttribute('aria-invalid', 'true');
       q.focus();
       return;
     }
     q.removeAttribute('aria-invalid');
     helper.dataset.role = 'hint';
-    helper.textContent = 'Os oráculos giram…';
+    helper.textContent = t('oracle_spinning');
     button.disabled = true;
     reading.hidden = true;
     glyphs.forEach((el) => { el.classList.add('is-shuffling'); el.classList.remove('is-settled'); el.textContent = '?'; });
@@ -124,7 +125,7 @@ export async function render(root) {
       reading.hidden = false;
       reading.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       button.disabled = false;
-      helper.textContent = 'Consulte de novo quantas vezes quiser.';
+      helper.textContent = t('oracle_again');
     }, SHUFFLE_MS);
   }
 
