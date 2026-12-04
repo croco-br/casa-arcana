@@ -1,20 +1,26 @@
 import { t, lang } from './i18n.js';
 
-// Localize the static shell once at boot.
-document.documentElement.lang = lang;
-document.querySelectorAll('.tabbar .lbl').forEach((el) => {
-  const route = el.closest('a').dataset.route;
-  const key = { '/': 'tab_home', '/tarot': 'tab_tarot', '/som': 'tab_sound', '/natal': 'tab_natal', '/oraculo': 'tab_oracle' }[route];
-  if (key) el.textContent = t(key);
-});
-
- const routes = {
+const routes = {
   '/': () => import('./views/home.js'),
   '/tarot': () => import('./tarot.js'),
   '/som': () => import('./sound.js'),
   '/natal': () => import('./natal.js'),
   '/oraculo': () => import('./oracle.js'),
+  '/config': () => import('./views/settings.js'),
 };
+
+const TAB_KEYS = {
+  '/': 'tab_home', '/tarot': 'tab_tarot', '/som': 'tab_sound',
+  '/natal': 'tab_natal', '/oraculo': 'tab_oracle', '/config': 'tab_settings',
+};
+
+// Localize the static shell once at boot.
+document.documentElement.lang = lang;
+document.querySelectorAll('.tabbar .lbl').forEach((el) => {
+  const key = TAB_KEYS[el.closest('a').dataset.route];
+  if (key) el.textContent = t(key);
+});
+
 
 const view = document.getElementById('view');
 

@@ -4,6 +4,9 @@
 
 const DICT = {
   'pt-BR': {
+    settings_title: 'Configurações',
+    settings_lede: 'Ajuste o app para o seu gosto.',
+    tab_settings: 'Config',
     tab_home: 'Índice', tab_tarot: 'Tarot', tab_sound: 'Som', tab_natal: 'Natal', tab_oracle: 'Oráculo',
     error_route: 'Não foi possível abrir esta seção',
     home_tagline: 'Símbolos · Céu · Som',
@@ -89,6 +92,9 @@ const DICT = {
     asp_conjunction: 'Conjunção', asp_sextile: 'Sextil', asp_square: 'Quadratura', asp_trine: 'Trígono', asp_opposition: 'Oposição',
   },
   en: {
+    settings_title: 'Settings',
+    settings_lede: 'Tune the app to your liking.',
+    tab_settings: 'Settings',
     tab_home: 'Home', tab_tarot: 'Tarot', tab_sound: 'Sound', tab_natal: 'Natal', tab_oracle: 'Oracle',
     error_route: 'Could not open this section',
     home_tagline: 'Symbols · Sky · Sound',
@@ -169,6 +175,9 @@ const DICT = {
     asp_conjunction: 'Conjunction', asp_sextile: 'Sextile', asp_square: 'Square', asp_trine: 'Trine', asp_opposition: 'Opposition',
   },
   es: {
+    settings_title: 'Configuración',
+    settings_lede: 'Ajusta la app a tu gusto.',
+    tab_settings: 'Ajustes',
     tab_home: 'Índice', tab_tarot: 'Tarot', tab_sound: 'Sonido', tab_natal: 'Natal', tab_oracle: 'Oráculo',
     error_route: 'No se pudo abrir esta sección',
     home_tagline: 'Símbolos · Cielo · Sonido',

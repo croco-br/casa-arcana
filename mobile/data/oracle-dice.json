@@ -63,62 +63,62 @@
  ],
  [
   {
-   "symbol": "♈\\uFE0E",
+   "symbol": "♈",
    "name": "Áries",
    "desc": "Começo impetuoso; melhor não esperar."
   },
   {
-   "symbol": "♉\\uFE0E",
+   "symbol": "♉",
    "name": "Touro",
    "desc": "Passo firme; o valor está no que dura."
   },
   {
-   "symbol": "♊\\uFE0E",
+   "symbol": "♊",
    "name": "Gêmeos",
    "desc": "Duas versões do mesmo caso; ouça as duas."
   },
   {
-   "symbol": "♋\\uFE0E",
+   "symbol": "♋",
    "name": "Câncer",
    "desc": "Casa, família e o cuidado que sustenta."
   },
   {
-   "symbol": "♌\\uFE0E",
+   "symbol": "♌",
    "name": "Leão",
    "desc": "Vista a coroa; a cena pede presença."
   },
   {
-   "symbol": "♍\\uFE0E",
+   "symbol": "♍",
    "name": "Virgem",
    "desc": "O detalhe pequeno decide o todo."
   },
   {
-   "symbol": "♎\\uFE0E",
+   "symbol": "♎",
    "name": "Libra",
    "desc": "Pesa os dois pratos antes de fechar."
   },
   {
-   "symbol": "♏\\uFE0E",
+   "symbol": "♏",
    "name": "Escorpião",
    "desc": "Fundo do poço e a força de sair dele."
   },
   {
-   "symbol": "♐\\uFE0E",
+   "symbol": "♐",
    "name": "Sagitário",
    "desc": "Horizonte largo; vale apostar longe."
   },
   {
-   "symbol": "♑\\uFE0E",
+   "symbol": "♑",
    "name": "Capricórnio",
    "desc": "Escada degrau por degrau, sem pressa."
   },
   {
-   "symbol": "♒\\uFE0E",
+   "symbol": "♒",
    "name": "Aquário",
    "desc": "O inesperado chega por pessoas diferentes."
   },
   {
-   "symbol": "♓\\uFE0E",
+   "symbol": "♓",
    "name": "Peixes",
    "desc": "Corrente subterrânea; confie no que se sente."
   }

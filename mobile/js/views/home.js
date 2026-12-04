@@ -1,5 +1,4 @@
 import { t } from '../i18n.js';
-import { languagePickerHtml, wireLanguagePicker } from '../lang-picker.js';
 
 export function render(root) {
   root.innerHTML = `
@@ -44,8 +43,5 @@ export function render(root) {
         <a class="go" href="#/som">${t('open')}</a>
       </div>
     </div>
-
-    <div style="margin-top: 24px">${languagePickerHtml()}</div>
   `;
-  wireLanguagePicker(root);
 }
