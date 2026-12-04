@@ -53,15 +53,23 @@ def test_tarot_page_script_defines_every_wired_function():
     been dropped in a refactor — the draw button failed silently."""
     result = subprocess.run(
         [
-            "node", "-e", HARNESS, str(TAROT_JS),
-            "reading", "drawCards", "show_loader", "hide_loader",
-            "renderPlaceholders", "questionHeading",
+            "node",
+            "-e",
+            HARNESS,
+            str(TAROT_JS),
+            "reading",
+            "drawCards",
+            "show_loader",
+            "hide_loader",
+            "renderPlaceholders",
+            "questionHeading",
         ],
         capture_output=True,
         text=True,
         timeout=30,
     )
     assert result.returncode == 0, result.stderr.strip()
+
 
 ORACLE_JS = ROOT / "features" / "oracle" / "app" / "static" / "script.js"
 

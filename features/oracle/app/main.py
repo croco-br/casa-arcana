@@ -27,17 +27,21 @@ async def index(request: Request):
     s = i18n.strings(lang)
     wheel_data = i18n.wheels(lang)
     return templates.TemplateResponse(
-        request, "index.html",
+        request,
+        "index.html",
         {
             "current_page": "index",
             "lang": lang,
             "s": s,
             "wheels": wheel_data,
-            "data": {"wheels": wheel_data, "ui": {
-                "empty": s["ui_empty"],
-                "spinning": s["ui_spinning"],
-                "again": s["ui_again"],
-                "reading": s["template.buildreading"],
-            }},
+            "data": {
+                "wheels": wheel_data,
+                "ui": {
+                    "empty": s["ui_empty"],
+                    "spinning": s["ui_spinning"],
+                    "again": s["ui_again"],
+                    "reading": s["template.buildreading"],
+                },
+            },
         },
     )
