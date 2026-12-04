@@ -122,7 +122,7 @@ export async function render(root) {
     <div>
       ${CHAKRAS.map((c) => `<button type="button" class="chakra-chip" data-note="${c}">${c}</button>`).join('')}
     </div>
-    <img class="chakra-img" src="assets/chakras.jpg" alt="Ilustração dos sete chakras, do coronário ao básico">
+    <img class="chakra-img" src="assets/chakras.jpg" alt="${t('sound_chakras_img')}">
     <p class="hint" id="chakraHint"></p>
   `;
 

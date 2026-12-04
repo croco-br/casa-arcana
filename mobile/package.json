@@ -9,7 +9,7 @@
     "swisseph-wasm": "0.1.0"
   },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "lint": "node scripts/lint.mjs"
   }
 }

@@ -88,7 +88,7 @@ export function compare(a, b, { numTol = 0, path: p = "" } = {}) {
   return a === b ? null : `${p}: ${JSON.stringify(a)} vs ${JSON.stringify(b)}`;
 }
 
-// Inputs backing tests/fixtures/charts.json — must mirror gen_fixtures.py.
+// Inputs backing tests/fixtures/charts.json (charts are committed; no live generator).
 export const CASES = [
   ["1990-05-15", "12:30", "Campinas, São Paulo, Brasil", "T"],
   ["1950-07-04", "23:59", "Ulm, Alemanha", "U"],

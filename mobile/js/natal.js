@@ -67,7 +67,7 @@ function interpHtml(interp) {
   for (const a of interp.aspects || []) {
     html += `
       <div class="interp">
-        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || aspectName(a.aspect)}</b> — ${pointName(a.a)} × ${pointName(a.b)} (orbe ${fmt(a.orb)}°)</p>
+        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || aspectName(a.aspect)}</b> — ${pointName(a.a)} × ${pointName(a.b)} (${t('natal_orb')} ${fmt(a.orb)}°)</p>
         <p>${a.description || ''}</p>
       </div>
     `;
@@ -232,7 +232,7 @@ function localizeSuggestion(s) {
       try {
         loc = await resolveLocation(city);
       } catch (err) {
-        result.innerHTML = `<div class="error-box">${err.message || t('natal_city_error')}</div>`;
+        result.innerHTML = `<div class="error-box">${t('natal_city_error')}</div>`;
         button.disabled = false;
         return;
       }

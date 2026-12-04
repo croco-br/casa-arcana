@@ -2,12 +2,13 @@
 // pt-BR); 'en' and 'es' translate the interface chrome. Language is detected
 // from the device and remembered in localStorage.
 
-const DICT = {
+export const DICT = {
   'pt-BR': {
     settings_title: 'Configurações',
     settings_lede: 'Ajuste o app para o seu gosto.',
     tab_settings: 'Config',
     tab_home: 'Índice', tab_tarot: 'Tarot', tab_sound: 'Som', tab_natal: 'Natal', tab_oracle: 'Oráculo',
+    tabbar_aria: 'Navegação principal',
     error_route: 'Não foi possível abrir esta seção',
     home_tagline: 'Símbolos · Céu · Som',
     home_tarot: 'Tarot',
@@ -37,6 +38,7 @@ const DICT = {
     sound_no_audio: 'Áudio indisponível neste aparelho.',
     sound_no_freqs: 'Sem frequências para esta nota.',
     sound_chakras: 'Chakras',
+    sound_chakras_img: 'Ilustração dos sete chakras, do coronário ao básico',
     sound_playing_note: 'Tocando',
     sound_play_switch: 'Toque em outro chakra para trocar.',
     sound_stopped_note: 'parado',
@@ -68,6 +70,7 @@ const DICT = {
     natal_aspects: 'Aspectos',
     natal_interp: 'Interpretação',
     natal_house: 'Casa',
+    natal_orb: 'orbe',
     natal_decan: 'decanato',
     natal_retrograde: 'retrógrado',
     natal_light: 'Luz',
@@ -107,6 +110,7 @@ const DICT = {
     home_sound: 'Sounds & frequencies',
     home_sound_desc: 'Pure tones and binaural beats for meditation and relaxation.',
     open: 'Open',
+    tabbar_aria: 'Main navigation',
     language: 'Language',
     tarot_title: 'Tarot',
     tarot_lede: 'Pick a spread and watch the cards appear.',
@@ -123,6 +127,7 @@ const DICT = {
     sound_no_audio: 'Audio unavailable on this device.',
     sound_no_freqs: 'No frequencies for this note.',
     sound_chakras: 'Chakras',
+    sound_chakras_img: 'Illustration of the seven chakras, from crown to root',
     sound_playing_note: 'Playing',
     sound_play_switch: 'Tap another chakra to switch.',
     sound_stopped_note: 'stopped',
@@ -152,6 +157,7 @@ const DICT = {
     natal_aspects: 'Aspects',
     natal_interp: 'Interpretation',
     natal_house: 'House',
+    natal_orb: 'orb',
     natal_decan: 'decan',
     natal_retrograde: 'retrograde',
     natal_light: 'Light',
@@ -190,6 +196,7 @@ const DICT = {
     home_sound: 'Sonidos & frecuencias',
     home_sound_desc: 'Tonos puros y batidos para meditación y relajación.',
     open: 'Abrir',
+    tabbar_aria: 'Navegación principal',
     language: 'Idioma',
     tarot_title: 'Tarot',
     tarot_lede: 'Elige una tirada y observa las cartas que aparecen.',
@@ -206,6 +213,7 @@ const DICT = {
     sound_no_audio: 'Audio no disponible en este aparato.',
     sound_no_freqs: 'Sin frecuencias para esta nota.',
     sound_chakras: 'Chakras',
+    sound_chakras_img: 'Ilustración de los siete chakras, de la coronilla a la raíz',
     sound_playing_note: 'Sonando',
     sound_play_switch: 'Toca otro chakra para cambiar.',
     sound_stopped_note: 'parado',
@@ -235,6 +243,7 @@ const DICT = {
     natal_aspects: 'Aspectos',
     natal_interp: 'Interpretación',
     natal_house: 'Casa',
+    natal_orb: 'orbe',
     natal_decan: 'decanato',
     natal_retrograde: 'retrógrado',
     natal_light: 'Luz',

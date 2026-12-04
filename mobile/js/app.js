@@ -20,6 +20,7 @@ document.querySelectorAll('.tabbar .lbl').forEach((el) => {
   const key = TAB_KEYS[el.closest('a').dataset.route];
   if (key) el.textContent = t(key);
 });
+document.querySelector('.tabbar')?.setAttribute('aria-label', t('tabbar_aria'));
 
 
 const view = document.getElementById('view');

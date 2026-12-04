@@ -19,10 +19,46 @@ for (const [key, p] of Object.entries(glossary.planets)) {
 }
 for (const [key, s] of Object.entries(glossary.signs)) {
   manifest[`gloss.sign.${key}.name`] = s.name;
+  for (const f of ["description", "light", "shadow", "integration"]) {
+    manifest[`gloss.sign.${key}.${f}`] = s[f] ?? "";
+  }
 }
 for (const [key, a] of Object.entries(glossary.aspects)) {
   manifest[`gloss.aspect.${key}.name`] = a.name;
   manifest[`gloss.aspect.${key}.description`] = a.description;
+  for (const f of ["light", "shadow", "integration"]) {
+    manifest[`gloss.aspect.${key}.${f}`] = a[f] ?? "";
+  }
+}
+for (const [planet, signs] of Object.entries(glossary.combinations)) {
+  for (const [sign, text] of Object.entries(signs)) {
+    manifest[`gloss.combo.${planet}.${sign}`] = text;
+  }
+}
+for (const [asp, pairs] of Object.entries(glossary.aspect_combinations)) {
+  for (const [p1, inner] of Object.entries(pairs)) {
+    for (const [p2, text] of Object.entries(inner)) {
+      manifest[`gloss.aspcombo.${asp}.${p1}.${p2}`] = text;
+    }
+  }
+}
+// House context appended to planet+sign / aspect combinations (natal-sources.js).
+const HOUSE_CONTEXT = {
+  1: "Na casa 1, isso aparece na postura, no corpo e na maneira de iniciar situações.",
+  2: "Na casa 2, isso se mostra em dinheiro, posses, autoestima e critérios de valor.",
+  3: "Na casa 3, isso se expressa em conversas, estudos básicos, deslocamentos e relações próximas.",
+  4: "Na casa 4, isso ganha força no lar, na família, nas memórias e na vida privada.",
+  5: "Na casa 5, isso aparece em criatividade, romances, prazer, filhos e projetos autorais.",
+  6: "Na casa 6, isso entra na rotina, no trabalho diário, na saúde e nas responsabilidades práticas.",
+  7: "Na casa 7, isso se aprende e se negocia em parcerias, acordos e relações a dois.",
+  8: "Na casa 8, isso envolve intimidade, recursos compartilhados, perdas, confiança e mudanças profundas.",
+  9: "Na casa 9, isso se amplia por estudos, viagens, crenças, ensino e visão de mundo.",
+  10: "Na casa 10, isso fica visível na carreira, reputação, metas públicas e relação com autoridade.",
+  11: "Na casa 11, isso se desenvolve em amizades, grupos, redes e planos para o futuro.",
+  12: "Na casa 12, isso atua em bastidores, descanso, mundo interno, medos e formas de cuidado silencioso.",
+};
+for (const [n, text] of Object.entries(HOUSE_CONTEXT)) {
+  manifest[`gloss.house.${n}`] = text;
 }
 manifest["gloss.tarot.intro"] = glossary.tarot.intro;
 for (const [suit, info] of Object.entries(glossary.tarot.suits)) {
