@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção C — Neon Ritual</title>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --ink: #f2f0ea;
+    --muted: #8d8d99;
+    --neon: #ff3d68;
+    --neon2: #ffd23d;
+    --line: #232329;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #17171b; display: flex; justify-content: center; padding: 24px; font-family: system-ui, sans-serif; }
+  .phone {
+    width: 412px; height: 892px; border-radius: 28px; overflow: hidden; position: relative;
+    background: var(--bg); color: var(--ink);
+    box-shadow: 0 0 0 2px #000, 0 30px 80px rgba(0,0,0,.6);
+  }
+  .status { height: 44px; display: flex; justify-content: space-between; padding: 0 24px; font-size: 13px; color: var(--muted); align-items: center; }
+  .scroll { padding: 14px 22px 110px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .logo { font-family: 'Courier New', monospace; font-weight: 700; font-size: 22px; letter-spacing: 2px; text-transform: uppercase; }
+  .logo span { color: var(--neon); text-shadow: 0 0 12px rgba(255,61,104,.8); }
+  .clock { font-family: 'Courier New', monospace; font-size: 12px; color: var(--muted); }
+  .hero {
+    margin-top: 20px; border: 1px solid var(--line); border-left: 3px solid var(--neon);
+    padding: 18px; background: linear-gradient(90deg, rgba(255,61,104,.07), transparent 70%);
+  }
+  .hero .tag { font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 3px; color: var(--neon); }
+  .hero h2 { font-size: 26px; margin-top: 8px; text-transform: uppercase; letter-spacing: -.5px; }
+  .hero p { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 8px; }
+  .row { display: flex; gap: 12px; margin-top: 16px; }
+  .tile {
+    flex: 1; border: 1px solid var(--line); padding: 16px 14px; min-height: 120px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tile h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  .tile p { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .tile .ic { font-size: 22px; }
+  .t1 .ic { color: var(--neon); }
+  .t2 .ic { color: var(--neon2); }
+  .t2 { border-left: 3px solid var(--neon2); background: linear-gradient(90deg, rgba(255,210,61,.06), transparent 70%); }
+  .wide {
+    margin-top: 12px; border: 1px solid var(--line); padding: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .wide .ic { font-size: 24px; color: var(--neon2); }
+  .wide h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  .wide p { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .quote {
+    margin-top: 18px; padding: 16px; border: 1px dashed #3a3a42; font-family: 'Courier New', monospace;
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+  .quote b { color: var(--neon2); }
+  .nav {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 76px;
+    display: flex; justify-content: space-around; align-items: flex-start; padding-top: 10px;
+    background: #0d0d10; border-top: 1px solid var(--line);
+  }
+  .nav div { text-align: center; font-size: 10px; color: var(--muted); width: 60px; letter-spacing: 1px; text-transform: uppercase; font-family: 'Courier New', monospace; }
+  .nav .ic { font-size: 19px; display: block; margin-bottom: 4px; }
+  .nav .on { color: var(--neon); text-shadow: 0 0 10px rgba(255,61,104,.8); font-weight: 700; }
+  .nav .on .ic { color: var(--neon); }
+  .gesture { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>21:42</span><span>▲ ● ▮</span></div>
+  <div class="scroll">
+    <div class="top">
+      <div class="logo">Casa<span>_</span>Arcana</div>
+      <div class="clock">03.12 // 21:42</div>
+    </div>
+
+    <div class="hero">
+      <div class="tag">SINAL DO DIA</div>
+      <h2>A Estrela</h2>
+      <p>Lâmina XVII. Renovação depois da tempestade. O oráculo diz: comece hoje o que você adia.</p>
+    </div>
+
+    <div class="row">
+      <div class="tile t1">
+        <div><div class="ic">🜂</div><h3>Tarot</h3></div>
+        <p>78 lâminas. Puxe, leia, guarde.</p>
+      </div>
+      <div class="tile t2">
+        <div><div class="ic">✧</div><h3>Mapa natal</h3></div>
+        <p>Céu exato, calculado no aparelho. Offline.</p>
+      </div>
+    </div>
+
+    <div class="wide">
+      <div class="ic">◐</div>
+      <div>
+        <h3>Som</h3>
+        <p>Frequências, chakras, batimentos. Sinteza no aparelho.</p>
+      </div>
+    </div>
+
+    <div class="wide">
+      <div class="ic">☉</div>
+      <div>
+        <h3>Oráculo</h3>
+        <p>Três dados. Uma resposta simbólica.</p>
+      </div>
+    </div>
+
+    <div class="quote">
+      &gt; lua em câncer — casa IV<br>
+      &gt; maré alta de <b>intuição</b>. proteja o que é seu.
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="on"><span class="ic">▣</span>Base</div>
+    <div><span class="ic">🜂</span>Tarot</div>
+    <div><span class="ic">◐</span>Som</div>
+    <div><span class="ic">✧</span>Natal</div>
+    <div><span class="ic">☉</span>Oráculo</div>
+  </div>
+  <div class="gesture"></div>
+</div>
+</body>
+</html>
