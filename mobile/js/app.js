@@ -32,6 +32,8 @@ function currentPath() {
 
 let currentModule = null;
 
+const cache = new Map(); // path -> { mod, node } — keeps rendered views (form state, results) alive.
+
 async function navigate() {
   const path = currentPath();
   const load = routes[path] || routes['/'];
@@ -39,15 +41,24 @@ async function navigate() {
     if (a.dataset.route === path) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  try {
-    const mod = await load();
-    if (currentModule && typeof currentModule.stop === 'function') currentModule.stop();
-    currentModule = mod;
-    view.innerHTML = '';
-    await mod.render(view);
-  } catch (err) {
-    view.innerHTML = `<div class="error-box">${t('error_route')}: ${err.message}</div>`;
+  let entry = cache.get(path);
+  if (!entry) {
+    try {
+      const mod = await load();
+      const node = document.createElement('div');
+      await mod.render(node);
+      entry = { mod, node };
+      cache.set(path, entry);
+    } catch (err) {
+      view.innerHTML = `<div class="error-box">${t('error_route')}: ${err.message}</div>`;
+      return;
+    }
   }
+  if (currentModule && currentModule !== entry.mod && typeof currentModule.stop === 'function') {
+    currentModule.stop();
+  }
+  currentModule = entry.mod;
+  view.replaceChildren(entry.node);
 }
 
 window.addEventListener('hashchange', navigate);

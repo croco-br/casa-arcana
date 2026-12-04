@@ -180,11 +180,11 @@ export async function render(root) {
       <label class="field-label" for="n-name">${t('natal_name')}</label>
       <input type="text" id="n-name" autocomplete="off">
       <label class="field-label" for="n-date">${t('natal_date')}</label>
-      <input type="date" id="n-date" required>
+      <input type="date" id="n-date" required value="1990-06-25">
       <label class="field-label" for="n-time">${t('natal_time')}</label>
-      <input type="time" id="n-time" required>
+      <input type="time" id="n-time" required value="22:15">
       <label class="field-label" for="n-city">${t('natal_city')}</label>
-      <input type="text" id="n-city" required list="cityList" autocomplete="off" placeholder="${t('natal_city_ph')}">
+      <input type="text" id="n-city" required list="cityList" autocomplete="off" value="São Paulo, Brazil" placeholder="${t('natal_city_ph')}">
       <datalist id="cityList"></datalist>
       <label class="field-label" for="n-method">${t('natal_method')}</label>
       <select id="n-method">

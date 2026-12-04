@@ -79,5 +79,21 @@ export async function render(root) {
     button.disabled = false;
   });
 
-  draw();
+  function placeholder() {
+    const type = root.querySelector('#readingType').value;
+    const questions = readingList[type].questions;
+    display.innerHTML = questions
+      .map((_, qi) => {
+        const question = c(`reading.${type}.${qi}`);
+        return `
+          <div class="reading-card">
+            <h3>${question}</h3>
+            <img src="assets/cards/CardBacks.jpg" alt="" loading="lazy">
+          </div>
+        `;
+      }).join('');
+  }
+
+  root.querySelector('#readingType').addEventListener('change', placeholder);
+  placeholder();
 }
