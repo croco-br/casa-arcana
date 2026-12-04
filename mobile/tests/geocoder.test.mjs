@@ -11,7 +11,7 @@ test("demo locations resolve offline", () => {
 });
 
 test("unknown city raises lookup error", () => {
-  assert.throws(() => resolveLocation("Nowhere, Narnia"), /Não foi possível localizar a cidade informada/);
+  assert.throws(() => resolveLocation("Nowhere, Narnia"), /city-not-found/);
 });
 
 // --- contract addition: resolveLocation.suggest (datalist support) ---

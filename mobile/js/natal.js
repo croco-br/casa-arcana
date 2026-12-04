@@ -67,7 +67,7 @@ function interpHtml(interp) {
   for (const a of interp.aspects || []) {
     html += `
       <div class="interp">
-        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || aspectName(a.aspect)}</b> — ${pointName(a.a)} × ${pointName(a.b)} (orbe ${fmt(a.orb)}°)</p>
+        <p><b>${a.aspect_glyph || ''} ${a.aspect_name || aspectName(a.aspect)}</b> — ${pointName(a.a)} × ${pointName(a.b)} (${t('natal_orb')} ${fmt(a.orb)}°)</p>
         <p>${a.description || ''}</p>
       </div>
     `;
@@ -180,11 +180,11 @@ export async function render(root) {
       <label class="field-label" for="n-name">${t('natal_name')}</label>
       <input type="text" id="n-name" autocomplete="off">
       <label class="field-label" for="n-date">${t('natal_date')}</label>
-      <input type="date" id="n-date" required>
+      <input type="date" id="n-date" required value="1990-06-25">
       <label class="field-label" for="n-time">${t('natal_time')}</label>
-      <input type="time" id="n-time" required>
+      <input type="time" id="n-time" required value="22:15">
       <label class="field-label" for="n-city">${t('natal_city')}</label>
-      <input type="text" id="n-city" required list="cityList" autocomplete="off" placeholder="${t('natal_city_ph')}">
+      <input type="text" id="n-city" required list="cityList" autocomplete="off" value="São Paulo, Brazil" placeholder="${t('natal_city_ph')}">
       <datalist id="cityList"></datalist>
       <label class="field-label" for="n-method">${t('natal_method')}</label>
       <select id="n-method">
@@ -232,7 +232,7 @@ function localizeSuggestion(s) {
       try {
         loc = await resolveLocation(city);
       } catch (err) {
-        result.innerHTML = `<div class="error-box">${err.message || t('natal_city_error')}</div>`;
+        result.innerHTML = `<div class="error-box">${t('natal_city_error')}</div>`;
         button.disabled = false;
         return;
       }

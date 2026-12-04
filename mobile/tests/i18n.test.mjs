@@ -1,7 +1,7 @@
 // i18n: fallbacks and vocabulary coverage (runs under node, no DOM).
 import { test } from 'node:test';
+import { t, setLocale, signName, elementName, qualityName, aspectName, pointName, LOCALES, DICT } from '../js/i18n.js';
 import assert from 'node:assert/strict';
-import { t, setLocale, signName, elementName, qualityName, aspectName, pointName, LOCALES } from '../js/i18n.js';
 
 // Node exposes navigator.language ('en-US' in CI); pin the canonical locale.
 setLocale('pt-BR');
@@ -32,4 +32,9 @@ test('every canonical point has a localized label', () => {
   for (const p of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'asc']) {
     assert.ok(pointName(p));
   }
+});
+
+test('all locales define the same DICT key set', () => {
+  const keysets = LOCALES.map((l) => Object.keys(DICT[l]).sort());
+  for (const keys of keysets) assert.deepEqual(keys, keysets[0]);
 });

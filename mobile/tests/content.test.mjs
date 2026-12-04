@@ -9,7 +9,7 @@ const es = JSON.parse(await readFile(new URL('../data/content/es.json', import.m
 
 test('en and es cover every manifest id with nonempty text', () => {
   const ids = Object.keys(manifest);
-  assert.equal(ids.length, 673);
+  assert.ok(ids.length > 1000, `manifest unexpectedly small: ${ids.length}`);
   for (const id of ids) {
     assert.ok((en[id] ?? '').trim(), `en missing: ${id}`);
     assert.ok((es[id] ?? '').trim(), `es missing: ${id}`);

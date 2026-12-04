@@ -41,7 +41,7 @@ export function resolveLocation(city) {
   if (demo) return [demo.lat, demo.lon, demo.tz];
 
   const hit = cityIndex().get(normalizeKey(city));
-  if (!hit) throw new Error("Não foi possível localizar a cidade informada.");
+  if (!hit) throw new Error("city-not-found");
   return [hit.lat, hit.lon, hit.tz];
 }
 
@@ -233,20 +233,8 @@ const HOUSE_NUMBERS = {
   first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6,
   seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12,
 };
-const HOUSE_COMBINATION_CONTEXT = {
-  1: "Na casa 1, isso aparece na postura, no corpo e na maneira de iniciar situações.",
-  2: "Na casa 2, isso se mostra em dinheiro, posses, autoestima e critérios de valor.",
-  3: "Na casa 3, isso se expressa em conversas, estudos básicos, deslocamentos e relações próximas.",
-  4: "Na casa 4, isso ganha força no lar, na família, nas memórias e na vida privada.",
-  5: "Na casa 5, isso aparece em criatividade, romances, prazer, filhos e projetos autorais.",
-  6: "Na casa 6, isso entra na rotina, no trabalho diário, na saúde e nas responsabilidades práticas.",
-  7: "Na casa 7, isso se aprende e se negocia em parcerias, acordos e relações a dois.",
-  8: "Na casa 8, isso envolve intimidade, recursos compartilhados, perdas, confiança e mudanças profundas.",
-  9: "Na casa 9, isso se amplia por estudos, viagens, crenças, ensino e visão de mundo.",
-  10: "Na casa 10, isso fica visível na carreira, reputação, metas públicas e relação com autoridade.",
-  11: "Na casa 11, isso se desenvolve em amizades, grupos, redes e planos para o futuro.",
-  12: "Na casa 12, isso atua em bastidores, descanso, mundo interno, medos e formas de cuidado silencioso.",
-};
+const RANK_PT = { king: "Rei", queen: "Rainha", prince: "Príncipe", princess: "Princesa" };
+const SUIT_PT = { wands: "Bastões", coins: "Moedas", swords: "Espadas", cups: "Taças" };
 
 export function houseNumber(house) {
   if (!house || house === "None") return "";
@@ -274,15 +262,15 @@ export function computeAspects(points) {
         const d = Math.abs(sep - asp.angle);
         if (d <= asp.orb) {
           const info = glossary.aspects[asp.key];
-          const comboA = (glossary.aspect_combinations[asp.key]?.[names[i]]?.[names[j]]) ?? "";
-          const comboB = (glossary.aspect_combinations[asp.key]?.[names[j]]?.[names[i]]) ?? "";
+          const comboA = c(`gloss.aspcombo.${asp.key}.${names[i]}.${names[j]}`);
+          const comboB = c(`gloss.aspcombo.${asp.key}.${names[j]}.${names[i]}`);
           out.push({
             a: names[i], b: names[j], aspect: asp.key,
             aspect_name: c(`gloss.aspect.${asp.key}.name`), aspect_glyph: info.glyph,
             harmony: info.harmony, orb: round2(d),
             description: c(`gloss.aspect.${asp.key}.description`),
-            light: info.light ?? "", shadow: info.shadow ?? "",
-            integration: info.integration ?? "",
+            light: c(`gloss.aspect.${asp.key}.light`), shadow: c(`gloss.aspect.${asp.key}.shadow`),
+            integration: c(`gloss.aspect.${asp.key}.integration`),
             a_interpretation: comboA, b_interpretation: comboB,
           });
           break;
@@ -298,21 +286,23 @@ function round2(x) {
 }
 
 function combinationWithHouse(description, house) {
-  const context = HOUSE_COMBINATION_CONTEXT[houseNumber(house)];
+  const n = houseNumber(house);
+  if (!/^\d+$/.test(n)) return description;
+  const context = c(`gloss.house.${n}`);
   return context ? `${description}\n${context}` : description;
 }
 
-function courtCardInfo(title) {
-  if (!title) return null;
-  const parts = String(title).split(" de ");
-  if (parts.length !== 2) return null;
-  const [card, suit] = parts;
-  const suitInfo = glossary.tarot.suits[suit] ?? {};
+function courtCardInfo(sign, pos) {
+  const parts = hermeticParts(sign, pos);
+  if (!parts) return null;
+  const rankPt = RANK_PT[parts[0]];
+  const suitPt = SUIT_PT[parts[1]];
+  if (!rankPt || !suitPt) return null;
   return {
-    card, suit,
-    suit_element: suitInfo.element ?? "",
-    suit_description: suitInfo.description ?? "",
-    court_description: glossary.tarot.court_cards[card] ?? "",
+    rank: parts[0], suit: parts[1],
+    suit_element: c(`gloss.tarot.suit.${suitPt}.element`) ?? "",
+    suit_description: c(`gloss.tarot.suit.${suitPt}.description`) ?? "",
+    court_description: c(`gloss.tarot.court.${rankPt}`) ?? "",
   };
 }
 
@@ -334,8 +324,8 @@ function pointMethodLayer(method, point) {
     }
   } else if (method === "hermetic") {
     layer.label = c("label.hermetic");
-    const title = point.hermetic_title;
-    const info = title ? courtCardInfo(title) : null;
+    const title = hermeticTitle(point.sign, point.position);
+    const info = title ? courtCardInfo(point.sign, point.position) : null;
     layer.text = info
       ? `<strong>${title}</strong>. ${info.court_description} ${info.suit_description}`
       : c("hermetic.none");
@@ -377,7 +367,7 @@ export function composeInterpretation(chart, method, daimon = null) {
     const planet = glossary.planets[key] ?? {};
     const sign = glossary.signs[p.sign] ?? {};
     const combination = combinationWithHouse(
-      (glossary.combinations[key]?.[p.sign]) ?? "",
+      c(`gloss.combo.${key}.${p.sign}`),
       p.house,
     );
     const layer = pointMethodLayer(method, p);
@@ -392,10 +382,10 @@ export function composeInterpretation(chart, method, daimon = null) {
       planet_integration: c(`gloss.planet.${key}.integration`),
       sign_name: c(`gloss.sign.${p.sign}.name`) || p.sign || "",
       sign_glyph: sign.glyph ?? "",
-      sign_description: sign.description ?? "",
-      sign_light: sign.light ?? "",
-      sign_shadow: sign.shadow ?? "",
-      sign_integration: sign.integration ?? "",
+      sign_description: c(`gloss.sign.${p.sign}.description`),
+      sign_light: c(`gloss.sign.${p.sign}.light`),
+      sign_shadow: c(`gloss.sign.${p.sign}.shadow`),
+      sign_integration: c(`gloss.sign.${p.sign}.integration`),
       sign_element: sign.element ?? "",
       sign_quality: sign.quality ?? "",
       sign_ruler: sign.ruler ?? "",
@@ -417,7 +407,7 @@ export function composeInterpretation(chart, method, daimon = null) {
       name: daimon.name ?? "",
       hebrew_letter: daimon.hebrew_letter ?? "",
       suffix,
-      suffix_meaning: glossary.agathadaimon.suffixes[suffix] ?? "",
+      suffix_meaning: c(`gloss.agath.suffix.${suffix}`) ?? "",
       letters: (daimon.letters ?? []).map((entry) => ({
         point: entry.point ?? "", letter: entry.letter ?? "",
         hebrew: entry.hebrew ?? "", description: entry.description ?? "",

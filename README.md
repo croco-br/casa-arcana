@@ -1,32 +1,28 @@
 # Casa Arcana
 
-Casa Arcana reúne quatro ferramentas esotéricas numa única aplicação FastAPI: gerador de sons, oráculo astrológico, mapa natal e Tarot. Cada ferramenta tem uma rota própria e a página inicial apresenta a navegação comum.
+Casa Arcana reúne quatro ferramentas esotéricas numa única aplicação mobile (Capacitor + Android): sons e frequências, oráculo astrológico, mapa natal e Tarot. O cálculo do mapa natal e a síntese de áudio acontecem no próprio aparelho — sem backend.
 
-## Executar localmente
+## Estrutura
 
-Requer Python 3.10 ou superior. NumPy e SciPy usam versões compatíveis com o interpretador selecionado.
+- `mobile/` — a aplicação (SPA estática empacotada pelo Capacitor)
+  - `js/` — código da interface, i18n e engines (natal, som, tarot, oráculo)
+  - `data/` — conteúdo canônico em pt-BR (`content/manifest.json`) e pacotes de tradução (`content/en.json`, `content/es.json`)
+  - `tests/` — suíte Node (`npm test`) e fixtures
+  - `android/`, `vendor/swisseph-wasm/` — build e engine astronômica
+- `design/ui-options/` — mockups das telas
+
+## Desenvolvimento
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 5000 --reload
+cd mobile
+npm ci
+npm run lint
+npm test
+sh scripts/make-www.sh   # monta mobile/www (bundle do Capacitor)
 ```
 
-For local tests, install development-only dependencies with `pip install -r requirements-dev.txt`.
+## Idiomas
 
-Abra http://127.0.0.1:5000.
+pt-BR é o idioma canônico (todo o conteúdo nasce em `data/` em português). Inglês e espanhol traduzem 1:1 os identificadores de `data/content/manifest.json`; o idioma é escolhido apenas em Configurações, detectado do aparelho e lembrado no `localStorage`.
 
-## Rotas
-
-- `/` — página inicial
-- `/sound/` e `/sound/frequencies` — sons de chakras e frequências; `/sound/audio/{note}` serve áudio WAV
-- `/oracle/` — oráculo astrológico
-- `/natal/`, `/natal/glossary` — mapa natal e glossário; `POST /natal/calculate` e `GET /natal/api/glossary`
-- `/tarot/` — leituras de Tarot; `POST /tarot/reading`
-
-O cálculo do mapa natal usa Nominatim para resolver cidades que não estejam entre as localidades de demonstração; esse fluxo precisa de acesso à rede. Os projetos de origem permanecem separados e não são alterados.
-
-## Deploy
-
-Use o comando de start `uvicorn main:app --host 0.0.0.0 --port $PORT` e instale as dependências de `requirements.txt`.
+Para regenerar o manifest: `node tests/fixtures/build_content_manifest.mjs` (em `mobile/`).
