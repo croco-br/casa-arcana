@@ -61,6 +61,24 @@ img, svg, audio { max-width: 100%; }
     background: var(--color-paper-3);
     color: var(--color-ink);
 }
+.unified-nav .nav-lang {
+    min-height: 42px;
+    margin-right: .15rem;
+    padding: 0 .5rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink-2);
+    font-family: var(--font-body);
+    font-size: .82rem;
+    cursor: pointer;
+    transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.unified-nav .nav-lang:hover, .unified-nav .nav-lang:focus-visible {
+    background: var(--color-paper-3);
+    color: var(--color-ink);
+}
+.unified-nav .nav-lang option { color: var(--color-ink); background: var(--color-paper-2); }
 .unified-nav .brand {
     display: inline-flex;
     min-height: 42px;

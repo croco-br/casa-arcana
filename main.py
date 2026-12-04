@@ -28,10 +28,12 @@ app.mount(
 async def home(request: Request):
     return templates.TemplateResponse(request, "index.html")
 
+
 @app.get("/site.css", include_in_schema=False)
 async def site_stylesheet():
     return FileResponse(
-        ROOT / "site.css", media_type="text/css",
+        ROOT / "site.css",
+        media_type="text/css",
         headers={"Cache-Control": "public, max-age=300"},
     )
 
@@ -39,9 +41,20 @@ async def site_stylesheet():
 @app.get("/tokens.css", include_in_schema=False)
 async def design_tokens():
     return FileResponse(
-        ROOT / "tokens.css", media_type="text/css",
+        ROOT / "tokens.css",
+        media_type="text/css",
         headers={"Cache-Control": "public, max-age=300"},
     )
+
+
+@app.get("/lang-menu.js", include_in_schema=False)
+async def lang_menu_script():
+    return FileResponse(
+        ROOT / "lang-menu.js",
+        media_type="text/javascript",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
 
 @app.middleware("http")
 async def cache_policy(request: Request, call_next):
@@ -57,6 +70,7 @@ async def cache_policy(request: Request, call_next):
         response.headers["Cache-Control"] = "no-cache"
     return response
 
+
 @app.post("/tarot/reading", response_class=JSONResponse)
 async def tarot_reading(request: Request):
     try:
@@ -71,9 +85,7 @@ async def tarot_reading(request: Request):
     try:
         result = generate_reading(reading_type)
     except (KeyError, TypeError) as exc:
-        raise HTTPException(
-            status_code=422, detail="Tipo de leitura desconhecido"
-        ) from exc
+        raise HTTPException(status_code=422, detail="Tipo de leitura desconhecido") from exc
     for _, card in result["questions_and_cards"]:
         image_path = card.get("image_link", "")
         if image_path.startswith("/static/"):
@@ -84,13 +96,14 @@ async def tarot_reading(request: Request):
 @app.get("/tarot/", response_class=HTMLResponse)
 async def tarot_page(request: Request):
     reading_questions = {
-        key: value["questions"]
-        for key, value in readings.get("reading_list", {}).items()
+        key: value["questions"] for key, value in readings.get("reading_list", {}).items()
     }
     return tarot_templates.TemplateResponse(
-        request, "index.html",
+        request,
+        "index.html",
         {"static_prefix": "/tarot/static", "reading_questions": reading_questions},
     )
+
 
 app.mount("/sound", sound_app, name="sound")
 app.mount("/oracle", oracle_app, name="oracle")
