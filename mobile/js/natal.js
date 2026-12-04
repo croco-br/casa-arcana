@@ -109,6 +109,12 @@ function daimonHtml(d) {
   `;
 }
 
+// kerykeion emits "Cap (Nemamiah)" — show the sign in the active language.
+function localizeAngel(angel) {
+  const m = /^(\w{3})\s*\((.+)\)$/.exec(angel || "");
+  return m ? `${signName(m[1])} (${m[2]})` : angel;
+}
+
 function fieldPointsHtml(chart, get, label) {
   const rows = Object.entries(chart.points).map(([name, p]) => `
     <div class="chart-point">
@@ -245,9 +251,9 @@ function localizeSuggestion(s) {
       } else if (method === 'sephiroth') {
         html = sephirothHtml(out.chart);
       } else if (method === 'angels') {
-        html = fieldPointsHtml(out.chart, (p) => p.angel, 'Anjo') + (out.interpretation ? interpHtml(out.interpretation) : '');
+        html = fieldPointsHtml(out.chart, (p) => localizeAngel(p.angel), t('natal_angel')) + (out.interpretation ? interpHtml(out.interpretation) : '');
       } else if (method === 'hermetic') {
-        html = fieldPointsHtml(out.chart, (p) => p.hermetic_title, 'Título hermético');
+        html = fieldPointsHtml(out.chart, (p) => p.hermetic_title, t('natal_hermetic'));
       } else {
         html = chartHtml(out.chart) + interpHtml(out.interpretation);
       }

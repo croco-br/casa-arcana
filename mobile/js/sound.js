@@ -1,6 +1,7 @@
 import soundDb from '../data/sound.json' with { type: 'json' };
 import { noteFrequencies, masterGain } from './synth.js';
 import { t } from './i18n.js';
+import { c } from './content.js';
 // Same synthesis contract as features/sound/app/engine.py: sum of sines
 // (0.25 amplitude each) over the note's frequency list, normalized.
 // Offline we synthesize live with the Web Audio API — no WAV files needed.
@@ -69,37 +70,9 @@ function playNote(name) {
 }
 
 
-const FREQUENCY_LABELS = {
-  'Foundation': 'Frequência de fundação: 174 Hz',
-  'Liberating': 'Frequência libertadora: 396 Hz',
-  'Resonating': 'Frequência ressonante: 417 Hz',
-  'Healing': 'Frequência de cura: 285 Hz',
-  'Love': 'Frequência do amor: 528 Hz',
-  'Connecting': 'Frequência de conexão: 639 Hz',
-  'Awakening': 'Frequência de despertar: 741 Hz',
-  'Intuition': 'Frequência da intuição: 852 Hz',
-  'Universe': 'Frequência do universo: 963 Hz',
-  'Spiritual': 'Frequência espiritual: 1074 Hz',
-  'Balance': 'Frequência de equilíbrio: 1174 Hz',
-  'Purification': 'Purificação espiritual: 1152 Hz',
-  'Enlightenment': 'Iluminação espiritual: 2172 Hz',
-  'Delta': 'Delta (1–4 Hz): sono profundo',
-  'Theta': 'Theta (4–8 Hz): meditação profunda',
-  'Alpha': 'Alpha (8–12 Hz): relaxamento e clareza',
-  'Beta': 'Beta (12–30 Hz): foco e concentração',
-  'Gamma': 'Gamma (30–100 Hz): consciência elevada',
-  'Schumann': 'Ressonância de Schumann: 7,83 Hz',
-  'Earth': 'Terra: 126,22 Hz',
-  'Moon': 'Lua: 210,42 Hz',
-  'Mercury': 'Mercúrio: 141,27 Hz',
-  'Mars': 'Marte: 144,72 Hz',
-  'Venus': 'Vênus: 221,23 Hz',
-  'Jupiter': 'Júpiter: 183,58 Hz',
-  'Saturn': 'Saturno: 147,85 Hz',
-  'Uranus': 'Urano: 207,36 Hz',
-  'Neptune': 'Netuno: 211,44 Hz',
-  'Pluto': 'Plutão: 140,25 Hz',
-};
+const FREQUENCY_LABELS = Object.fromEntries(
+  Object.keys(soundDb).map((key) => [key, c(`sound.label.${key}`) || key]),
+);
 
 const CHAKRAS = [
   'Sahasrara', 'Ajna', 'Vishuddha', 'Anahata', 'Manipura', 'Svadhishthana', 'Muladhara',

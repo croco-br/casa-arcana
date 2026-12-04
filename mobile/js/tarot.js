@@ -1,24 +1,12 @@
 import cardsData from '../data/cards.json' with { type: 'json' };
 import readingsData from '../data/readings.json' with { type: 'json' };
 import { t } from './i18n.js';
+import { c } from './content.js';
 
 const cards = cardsData.tarot_cards;
 const readingList = readingsData.reading_list;
 
-const READING_LABELS = {
-  'one-card': 'Resposta para uma pergunta (1 carta)',
-  'past-present-future': 'Passado, Presente e Futuro (3 cartas)',
-  'question-influence': 'Pergunta, influência e conselho (3 cartas)',
-  'spiritual-guidance': 'Orientação Espiritual (3 cartas)',
-  'health': 'Saúde (3 cartas)',
-  'decision': 'Decisão (3 cartas)',
-  'finance': 'Finanças (3 cartas)',
-  'self-discovery': 'Auto-Descoberta (3 cartas)',
-  'career': 'Carreira (4 cartas)',
-  'relationship': 'Relacionamento (4 cartas)',
-  'celtic-cross': 'Cruz Celta (10 cartas)',
-  'astrological-mandala': 'Mandala Astrológica (12 cartas)',
-};
+const SPREADS = Object.keys(readingList);
 
 // Mirror of Python random.sample: pick num unique cards without replacement.
 function sampleCards(n) {
@@ -47,16 +35,8 @@ function localImage(imageLink) {
   return 'assets/cards/' + imageLink.split('/').pop();
 }
 
-function cardHtml(pair) {
-  const [question, card] = pair;
-  return `
-    <div class="reading-card">
-      <h3>${question}</h3>
-      <img src="${localImage(card.image_link)}" alt="${card.name}" loading="lazy">
-      <div class="name">${card.name}</div>
-      <div class="desc">${card.description}</div>
-    </div>
-  `;
+function cardSlug(card) {
+  return card.image_link.split('/').pop().replace(/\.jpg$/, '');
 }
 
 export async function render(root) {
@@ -65,7 +45,7 @@ export async function render(root) {
     <p class="lede">${t('tarot_lede')}</p>
     <label class="field-label" for="readingType">${t('tarot_pick')}</label>
     <select id="readingType">
-      ${Object.keys(READING_LABELS).map((k) => `<option value="${k}">${READING_LABELS[k]}</option>`).join('')}
+      ${SPREADS.map((k) => `<option value="${k}">${c(`reading.label.${k}`)}</option>`).join('')}
     </select>
     <button class="btn" id="drawButton">${t('tarot_draw')}</button>
     <div class="card-grid" id="cardDisplay"></div>
@@ -75,8 +55,22 @@ export async function render(root) {
   const button = root.querySelector('#drawButton');
 
   function draw() {
-    const reading = generateReading(root.querySelector('#readingType').value);
-    display.innerHTML = reading.questions_and_cards.map(cardHtml).join('');
+    const type = root.querySelector('#readingType').value;
+    const reading = generateReading(type);
+    display.innerHTML = reading.questions_and_cards
+      .map((pair, qi) => {
+        const [, card] = pair;
+        const slug = cardSlug(card);
+        const question = c(`reading.${type}.${qi}`);
+        return `
+          <div class="reading-card">
+            <h3>${question}</h3>
+            <img src="${localImage(card.image_link)}" alt="${c(`card.${slug}.name`)}" loading="lazy">
+            <div class="name">${c(`card.${slug}.name`)}</div>
+            <div class="desc">${c(`card.${slug}.desc`)}</div>
+          </div>
+        `;
+      }).join('');
   }
 
   button.addEventListener('click', () => {

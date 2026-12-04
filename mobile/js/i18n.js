@@ -256,14 +256,17 @@ export const LOCALE_LABELS = { 'pt-BR': 'Português (Brasil)', en: 'English', es
 const STORAGE_KEY = 'ca-lang';
 
 function detect() {
+  // Engine tests run under node and must match the pt-BR Python reference;
+  // only real browser environments get device language detection.
+  if (typeof window === "undefined") return "pt-BR";
   let saved = null;
   try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* not in a browser */ }
   if (saved && DICT[saved]) return saved;
-  const nav = (typeof navigator !== 'undefined' && navigator.language || 'pt-BR').toLowerCase();
-  if (nav.startsWith('pt')) return 'pt-BR';
-  if (nav.startsWith('es')) return 'es';
-  if (nav.startsWith('en')) return 'en';
-  return 'pt-BR';
+  const nav = (navigator.language || "pt-BR").toLowerCase();
+  if (nav.startsWith("pt")) return "pt-BR";
+  if (nav.startsWith("es")) return "es";
+  if (nav.startsWith("en")) return "en";
+  return "pt-BR";
 }
 
 export let lang = detect();

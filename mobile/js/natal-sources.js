@@ -3,6 +3,8 @@
 // interpretation.py. All tables are hermetic data; charts are never mutated.
 import citiesDb from "../data/natal-cities.json" with { type: "json" };
 import glossary from "../data/natal-glossary.json" with { type: "json" };
+import { c, cf } from "./content.js";
+import { signName } from "./i18n.js";
 import agathadaimonData from "../data/natal-agathadaimon.json" with { type: "json" };
 
 export { glossary as GLOSSARY };
@@ -87,25 +89,36 @@ export function sephirahTraditional(pointName) {
 
 // ================================================================== hermetic
 
-// sign -> Portuguese tarot title, early degrees (pos <= 5) / late (pos >= 25).
+// Titles are stored as parts so each language composes its own word order
+// ("Rainha de Bastões" / "Queen of Wands" / "Reina de Bastos").
 const HERMETIC_EARLY = {
-  Ari: "Rainha de Bastões", Tau: "Príncipe de Moedas", Gem: "Rei de Espadas",
-  Can: "Rainha de Taças", Leo: "Príncipe de Bastões", Vir: "Rei de Moedas",
-  Lib: "Rainha de Espadas", Sco: "Príncipe de Taças", Sag: "Rei de Bastões",
-  Cap: "Rainha de Moedas", Aqu: "Príncipe de Espadas", Pis: "Rei de Taças",
+  Ari: ["queen", "wands"], Tau: ["prince", "coins"], Gem: ["king", "swords"],
+  Can: ["queen", "cups"], Leo: ["prince", "wands"], Vir: ["king", "coins"],
+  Lib: ["queen", "swords"], Sco: ["prince", "cups"], Sag: ["king", "wands"],
+  Cap: ["queen", "coins"], Aqu: ["prince", "swords"], Pis: ["king", "cups"],
 };
 const HERMETIC_LATE = {
-  Ari: "Príncipe de Moedas", Tau: "Rei de Espadas", Gem: "Rainha de Taças",
-  Can: "Príncipe de Bastões", Leo: "Rei de Moedas", Vir: "Rainha de Espadas",
-  Lib: "Príncipe de Taças", Sco: "Rei de Bastões", Sag: "Rainha de Moedas",
-  Cap: "Príncipe de Espadas", Aqu: "Rei de Taças", Pis: "Rainha de Bastões",
+  Ari: ["prince", "coins"], Tau: ["king", "swords"], Gem: ["queen", "cups"],
+  Can: ["prince", "wands"], Leo: ["king", "coins"], Vir: ["queen", "swords"],
+  Lib: ["prince", "cups"], Sco: ["king", "wands"], Sag: ["queen", "coins"],
+  Cap: ["prince", "swords"], Aqu: ["king", "cups"], Pis: ["queen", "wands"],
 };
 
-export function hermeticTitle(sign, pos) {
+export function hermeticParts(sign, pos) {
   if (pos <= 5) return HERMETIC_EARLY[sign] ?? null;
   if (pos >= 25) return HERMETIC_LATE[sign] ?? null;
   return null;
 }
+
+export function hermeticTitle(sign, pos) {
+  const parts = hermeticParts(sign, pos);
+  if (!parts) return null;
+  return cf("template.hermetic_title", {
+    rank: c(`hermetic.rank.${parts[0]}`),
+    suit: c(`hermetic.suit.${parts[1]}`),
+  });
+}
+
 
 // ==================================================================== angels
 
@@ -183,15 +196,15 @@ export function enrichAgathadaimon(chart) {
     + HEBREW_UNICODE[ascLetter] + HEBREW_UNICODE[suffix]
   );
   const meaning = [
-    LETTER_CORRESPONDENCES[sunLetter],
-    LETTER_CORRESPONDENCES[moonLetter],
-    LETTER_CORRESPONDENCES[ascLetter],
+    c(`agath.corr.${sunLetter}`),
+    c(`agath.corr.${moonLetter}`),
+    c(`agath.corr.${ascLetter}`),
   ].join(" ");
 
   const letters = [
-    { point: "Sol", letter: sunLetter, hebrew: HEBREW_UNICODE[sunLetter], description: LETTER_CORRESPONDENCES[sunLetter] },
-    { point: "Lua", letter: moonLetter, hebrew: HEBREW_UNICODE[moonLetter], description: LETTER_CORRESPONDENCES[moonLetter] },
-    { point: "Ascendente", letter: ascLetter, hebrew: HEBREW_UNICODE[ascLetter], description: LETTER_CORRESPONDENCES[ascLetter] },
+    { point: c("daimon.point.sun"), letter: sunLetter, hebrew: HEBREW_UNICODE[sunLetter], description: c(`agath.corr.${sunLetter}`) },
+    { point: c("daimon.point.moon"), letter: moonLetter, hebrew: HEBREW_UNICODE[moonLetter], description: c(`agath.corr.${moonLetter}`) },
+    { point: c("daimon.point.asc"), letter: ascLetter, hebrew: HEBREW_UNICODE[ascLetter], description: c(`agath.corr.${ascLetter}`) },
   ];
 
   return {
@@ -265,9 +278,9 @@ export function computeAspects(points) {
           const comboB = (glossary.aspect_combinations[asp.key]?.[names[j]]?.[names[i]]) ?? "";
           out.push({
             a: names[i], b: names[j], aspect: asp.key,
-            aspect_name: info.name, aspect_glyph: info.glyph,
+            aspect_name: c(`gloss.aspect.${asp.key}.name`), aspect_glyph: info.glyph,
             harmony: info.harmony, orb: round2(d),
-            description: info.description,
+            description: c(`gloss.aspect.${asp.key}.description`),
             light: info.light ?? "", shadow: info.shadow ?? "",
             integration: info.integration ?? "",
             a_interpretation: comboA, b_interpretation: comboB,
@@ -304,20 +317,11 @@ function courtCardInfo(title) {
 }
 
 function methodIntro(method) {
-  if (method === "kabbalah" || method === "sephiroth") return glossary.kabbalah.intro;
-  if (method === "hermetic") return glossary.tarot.intro;
-  if (method === "angels") {
-    return "Os <strong>72 Anjos do Shem HaMephorash</strong> são as expressões "
-      + "do Nome Divino na Cabala — 6 anjos por signo, um por cada intervalo "
-      + "de 5° do zodíaco. Cada ponto do mapa cai no setor do seu anjo "
-      + "regente, que influencia a expressão daquele planeta.";
-  }
-  if (method === "agathadaimon") return glossary.agathadaimon.intro;
-  return "A <strong>Astrologia Tradicional</strong> divide o zodíaco em 12 signos "
-    + "de 30°. Cada planeta manifesta-se segundo o signo em que se encontra, "
-    + "a casa em que cai e os aspectos que forma com os outros pontos. A "
-    + "interpretação abaixo combina o significado do planeta, do signo e da "
-    + "combinação específica planeta+signo para cada ponto do mapa.";
+  if (method === "kabbalah" || method === "sephiroth") return c("gloss.kabbalah.intro");
+  if (method === "hermetic") return c("gloss.tarot.intro");
+  if (method === "angels") return c("gloss.intro.angels");
+  if (method === "agathadaimon") return c("gloss.agath.intro");
+  return c("gloss.intro.traditional");
 }
 
 function pointMethodLayer(method, point) {
@@ -325,33 +329,42 @@ function pointMethodLayer(method, point) {
   if (method === "traditional") {
     const house = point.house;
     if (house && house !== "None") {
-      layer.label = "Casa";
+      layer.label = c("label.house");
       layer.text = houseNumber(house);
     }
   } else if (method === "hermetic") {
-    layer.label = "Título Hermético";
+    layer.label = c("label.hermetic");
     const title = point.hermetic_title;
     const info = title ? courtCardInfo(title) : null;
     layer.text = info
       ? `<strong>${title}</strong>. ${info.court_description} ${info.suit_description}`
-      : "Sem título hermético (grau não cuspal, entre 6° e 24°).";
+      : c("hermetic.none");
   } else if (method === "angels") {
-    layer.label = "Anjo Regente";
+    layer.label = c("label.angel");
     const angel = angelFor(point.sign, point.position);
+    const idx = angel ? glossary.angels.indexOf(angel) : -1;
     layer.text = angel
-      ? `<strong>${angel.angel}</strong> `
-        + `(${angel.degrees} de ${SIGN_PT[angel.sign] ?? angel.sign}). `
-        + `<em>Virtude:</em> ${angel.virtue}. ${angel.description}`
+      ? cf("template.angel", {
+          angel: angel.angel,
+          degrees: angel.degrees,
+          sign: signName(angel.sign),
+          virtue: c(`gloss.angel.${idx}.virtue`),
+          description: c(`gloss.angel.${idx}.description`),
+        })
       : "—";
   } else if (method === "sephiroth") {
-    layer.label = "Sephirah";
+    layer.label = c("label.sephirah");
     const sepName = point.sephirah_traditional;
     const sep = glossary.kabbalah.sephiroth[sepName];
     layer.text = sep
-      ? `<strong>${sepName}</strong> (${sep.hebrew ?? ""} — `
-        + `${sep.title ?? ""}). ${sep.description ?? ""} `
-        + `<em>Pilar:</em> ${sep.pillar ?? ""}. `
-        + `<em>Planeta:</em> ${sep.planet ?? ""}.`
+      ? cf("template.sephiroth", {
+          name: sepName,
+          hebrew: sep.hebrew ?? "",
+          title: c(`gloss.kabbalah.sep.${sepName}.title`),
+          description: c(`gloss.kabbalah.sep.${sepName}.description`),
+          pillar: c(`gloss.kabbalah.sep.${sepName}.pillar`),
+          planet: c(`gloss.kabbalah.sep.${sepName}.planet`),
+        })
       : "—";
   }
   return layer;
@@ -370,14 +383,14 @@ export function composeInterpretation(chart, method, daimon = null) {
     const layer = pointMethodLayer(method, p);
     pointInterps.push({
       key,
-      name: planet.name ?? key,
+      name: c(`gloss.planet.${key}.name`) || key,
       glyph: planet.glyph ?? "",
-      title: planet.title ?? "",
-      planet_description: planet.description ?? "",
-      planet_light: planet.light ?? "",
-      planet_shadow: planet.shadow ?? "",
-      planet_integration: planet.integration ?? "",
-      sign_name: sign.name ?? p.sign ?? "",
+      title: c(`gloss.planet.${key}.title`),
+      planet_description: c(`gloss.planet.${key}.description`),
+      planet_light: c(`gloss.planet.${key}.light`),
+      planet_shadow: c(`gloss.planet.${key}.shadow`),
+      planet_integration: c(`gloss.planet.${key}.integration`),
+      sign_name: c(`gloss.sign.${p.sign}.name`) || p.sign || "",
       sign_glyph: sign.glyph ?? "",
       sign_description: sign.description ?? "",
       sign_light: sign.light ?? "",
