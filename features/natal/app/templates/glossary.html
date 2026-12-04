@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/site.css">
     <script>window.GLOSSARY = {{ glossary | tojson }};</script>
     <script src="{{ static_url(request, 'js/glossary.js') }}" defer></script>
+    <script src="/lang-menu.js" defer></script>
 </head>
 <body class="site-shell library-shell">
     <nav class="unified-nav" aria-label="Navegação principal">
@@ -18,6 +19,11 @@
         <a href="/tarot/">Tarot</a>
         <a href="/sound/">Chakras</a>
         <a href="/sound/frequencies">Frequências</a>
+        <select class="nav-lang" aria-label="Idioma / Language">
+            <option value="pt-BR">Português</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+        </select>
         <a href="/natal/glossary" aria-current="page">Glossário</a>
     </nav>
     <nav class="feature-nav" aria-label="Ferramentas do mapa astral">

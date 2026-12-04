@@ -57,6 +57,7 @@ async def cache_policy(request: Request, call_next):
         response.headers["Cache-Control"] = "no-cache"
     return response
 
+
 @app.post("/tarot/reading", response_class=JSONResponse)
 async def tarot_reading(request: Request):
     try:

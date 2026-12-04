@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/site.css">
     <script type="application/json" id="readingQuestions">{{ reading_questions | tojson }}</script>
     <script src="{{ static_url(request, 'js/index.js') }}" defer></script>
+    <script src="/lang-menu.js" defer></script>
 </head>
 
 <body>
@@ -20,6 +21,11 @@
         <a href="/sound/">Chakras</a>
         <a href="/sound/frequencies">Frequências</a>
         <a href="/natal/glossary">Glossário</a>
+        <select class="nav-lang" aria-label="Idioma / Language">
+            <option value="pt-BR">Português</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+        </select>
     </nav>
     <section class="section">
         <div class="container">
